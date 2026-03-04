@@ -1,0 +1,154 @@
+{
+  "project_info": {
+    "name": "IronForge Gym Management",
+    "description": "High-performance gym management dashboard for elite fitness facilities.",
+    "type": "Dashboard / SaaS",
+    "theme_strategy": "Dark Mode Only - The 'Performance Pro' Archetype"
+  },
+  "design_identity": {
+    "emotion": "Elite, Tactical, High-Precision, Energetic",
+    "archetype": "ARCHETYPE 2: THE PERFORMANCE PRO",
+    "colors": {
+      "palette": {
+        "background": "#0A0A0A",
+        "foreground": "#FFFFFF",
+        "card": "#121212",
+        "card_foreground": "#FFFFFF",
+        "popover": "#121212",
+        "popover_foreground": "#FFFFFF",
+        "primary": "#007AFF",
+        "primary_foreground": "#FFFFFF",
+        "secondary": "#27272A",
+        "secondary_foreground": "#FFFFFF",
+        "muted": "#27272A",
+        "muted_foreground": "#A1A1AA",
+        "accent": "#007AFF",
+        "accent_foreground": "#FFFFFF",
+        "destructive": "#FF3B30",
+        "destructive_foreground": "#FFFFFF",
+        "border": "#27272A",
+        "input": "#27272A",
+        "ring": "#007AFF",
+        "success": "#CCFF00",
+        "warning": "#FF9500"
+      },
+      "usage_rules": [
+        "Use Deep Obsidian (#0A0A0A) as the primary anchor.",
+        "Use Volt Blue (#007AFF) for primary actions and active states.",
+        "Use Neon Lime (#CCFF00) for positive financial metrics and 'Active' statuses.",
+        "Use Electric Blaze (#FF3B30) sparingly for destructive actions or critical alerts.",
+        "Avoid generic gradients. Use solid blocks of color or subtle noise textures."
+      ]
+    },
+    "typography": {
+      "font_family": {
+        "heading": "Barlow Condensed, Oswald, sans-serif",
+        "body": "Manrope, DM Sans, sans-serif",
+        "mono": "JetBrains Mono, monospace"
+      },
+      "rules": [
+        "Headings (h1-h3) must use 'Barlow Condensed' with 'tracking-tight' and 'uppercase' styling.",
+        "Body text should use 'Manrope' for maximum legibility at small sizes.",
+        "Use 'font-bold' for key metrics to create impact.",
+        "Never use 'Inter' for headings."
+      ],
+      "scale": {
+        "h1": "text-5xl font-black tracking-tighter uppercase",
+        "h2": "text-3xl font-bold tracking-tight uppercase",
+        "h3": "text-xl font-bold tracking-wide uppercase",
+        "body": "text-base font-medium leading-relaxed",
+        "small": "text-sm font-medium text-muted-foreground",
+        "label": "text-xs font-bold tracking-[0.2em] uppercase text-muted-foreground"
+      }
+    }
+  },
+  "layout_strategy": {
+    "grid_system": "The Bento Grid - Mode B (High Density)",
+    "container": "max-w-[1600px] mx-auto p-6 md:p-8",
+    "spacing": {
+      "dashboard_gap": "gap-4 md:gap-6",
+      "section_padding": "py-12",
+      "card_padding": "p-6"
+    },
+    "rules": [
+      "Every pixel must be utilized. Use 'h-full' on children to ensure they stretch.",
+      "No jagged bottoms in dashboard grids.",
+      "Use 'col-span-2' or 'col-span-3' for primary charts to give them breathing room.",
+      "Mobile-First: Always start with 'grid-cols-1' and scale up to 'grid-cols-4' on lg screens."
+    ]
+  },
+  "components": {
+    "surface_style": "Grid Borders & Tactical Minimalism",
+    "cards": {
+      "style": "bg-card border border-white/10 shadow-none rounded-sm",
+      "hover": "hover:border-primary/50 transition-colors duration-300"
+    },
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase tracking-wider rounded-sm shadow-[0_0_10px_rgba(0,122,255,0.3)]",
+      "secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80 font-bold uppercase tracking-wider rounded-sm",
+      "ghost": "hover:bg-accent hover:text-accent-foreground font-bold uppercase tracking-wider rounded-sm",
+      "destructive": "bg-destructive text-destructive-foreground hover:bg-destructive/90 font-bold uppercase tracking-wider rounded-sm"
+    },
+    "inputs": {
+      "style": "bg-background border-input focus:ring-2 focus:ring-primary focus:border-primary rounded-sm placeholder:text-muted-foreground/50 font-medium"
+    },
+    "navigation": {
+      "sidebar": "bg-card border-r border-border h-full",
+      "active_link": "bg-primary/10 text-primary border-r-2 border-primary"
+    },
+    "charts": {
+      "library": "Recharts (via Shadcn)",
+      "style": "Minimalist, no grid lines, high-contrast tooltips. Use theme colors (primary, success, warning)."
+    }
+  },
+  "visual_enhancers": {
+    "textures": "Use subtle noise overlays (opacity 0.03) on card backgrounds to prevent 'digital flatness'.",
+    "borders": "1px solid borders with 10% opacity for structure.",
+    "shadows": "Hard shadows or 'glow' effects (colored drop-shadows) for active elements. Avoid soft, muddy shadows.",
+    "icons": "Lucide React icons. Use 'stroke-width={2}' for a bold look."
+  },
+  "assets": {
+    "image_strategy": "High contrast, dark moody photography, gym interiors with depth.",
+    "image_urls": {
+      "hero_bg": "https://images.unsplash.com/photo-1765728617805-b9f22d64e5b3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBkYXJrJTIwZ3ltJTIwaW50ZXJpb3IlMjBmaXRuZXNzfGVufDB8fHx8MTc3MjY0MzExMnww&ixlib=rb-4.1.0&q=85",
+      "trainer_1": "https://images.unsplash.com/photo-1754475118668-64ac3f3b2559?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2OTF8MHwxfHNlYXJjaHwyfHxhdGhsZXRlJTIwd29ya291dCUyMGRhcmslMjBwb3J0cmFpdHxlbnwwfHx8fDE3NzI2NDMxMTl8MA&ixlib=rb-4.1.0&q=85",
+      "class_strength": "https://images.pexels.com/photos/1552103/pexels-photo-1552103.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "class_cardio": "https://images.pexels.com/photos/136404/pexels-photo-136404.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "gym_equipment": "https://images.unsplash.com/photo-1758957646695-ec8bce3df462?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHw0fHxtb2Rlcm4lMjBkYXJrJTIwZ3ltJTIwaW50ZXJpb3IlMjBmaXRuZXNzfGVufDB8fHx8MTc3MjY0MzExMnww&ixlib=rb-4.1.0&q=85"
+    }
+  },
+  "accessibility": {
+    "contrast": "Ensure text contrast meets WCAG AA (4.5:1).",
+    "focus_states": "Visible focus rings (2px solid primary color) on all interactive elements.",
+    "aria": "Use aria-labels for icon-only buttons."
+  },
+  "testing": {
+    "attribute": "data-testid",
+    "format": "kebab-case",
+    "examples": [
+      "login-submit-button",
+      "nav-dashboard-link",
+      "member-list-item-0",
+      "add-class-modal"
+    ],
+    "rule": "All interactive elements (buttons, links, inputs) and key containers MUST have a data-testid."
+  },
+  "universal_guidelines": [
+    "Do not make generic centered layouts.",
+    "Create depth through layered design elements.",
+    "Use glass-morphism effects sparingly but effectively.",
+    "NO 'transition: all'. Use specific transitions.",
+    "NEVER use AI assistant emojis.",
+    "Use 'sonner' for toasts.",
+    "Components must use named exports.",
+    "Pages must use default exports."
+  ],
+  "instructions_to_main_agent": [
+    "1. INSTALL FONTS: Add '@fontsource/barlow-condensed' and '@fontsource/manrope' to package.json.",
+    "2. CONFIGURE TAILWIND: Update 'tailwind.config.js' with the 'colors' and 'fontFamily' defined in this JSON.",
+    "3. OVERRIDE CSS VARS: Update 'index.css' to force the dark theme variables (background: 0 0% 4% etc.) by default.",
+    "4. BUILD LAYOUT: Use the Sidebar Layout pattern with the specific 'Grid Borders' style.",
+    "5. USE IMAGES: Use the provided 'assets.image_urls' for placeholder data.",
+    "6. APPLY TEST IDS: Ensure every clickable element has a 'data-testid'."
+  ]
+}
