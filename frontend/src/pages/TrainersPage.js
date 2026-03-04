@@ -138,7 +138,7 @@ export default function TrainersPage() {
                   </TableCell>
                   <TableCell className="text-sm">{t.specialization}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{t.experience_years} yrs</TableCell>
-                  <TableCell className="text-sm font-medium">${t.salary.toLocaleString()}</TableCell>
+                  <TableCell className="text-sm font-medium">₹{t.salary.toLocaleString('en-IN')}</TableCell>
                   <TableCell>
                     <Badge className={`text-[10px] uppercase tracking-wider font-bold border-0 ${t.status === "active" ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
                       {t.status}

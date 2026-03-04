@@ -32,10 +32,16 @@ class MemberCreate(BaseModel):
     membership_status: str = "active"
     emergency_contact: str = ""
     notes: str = ""
+    height_cm: float = 0
+    weight_kg: float = 0
+    blood_group: str = ""
+    medical_conditions: str = ""
+    fitness_goal: str = ""
 
 class Member(MemberCreate):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    qr_code: str = Field(default_factory=lambda: str(uuid.uuid4())[:8].upper())
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class TrainerCreate(BaseModel):
@@ -91,6 +97,54 @@ class PaymentCreate(BaseModel):
     notes: str = ""
 
 class Payment(PaymentCreate):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class AttendanceCreate(BaseModel):
+    member_id: str = ""
+    member_name: str = ""
+    qr_code: str = ""
+
+class Attendance(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    member_id: str = ""
+    member_name: str = ""
+    qr_code: str = ""
+    check_in: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    check_out: str = ""
+    date: str = Field(default_factory=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%d"))
+
+class WorkoutCreate(BaseModel):
+    name: str
+    trainer_name: str = ""
+    exercises: str = ""
+    duration_min: int = 30
+    difficulty: str = "intermediate"
+    description: str = ""
+    assigned_members: str = ""
+
+class Workout(WorkoutCreate):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class BMRRequest(BaseModel):
+    age: int
+    gender: str
+    weight_kg: float
+    height_cm: float
+    activity_level: str = "moderate"
+
+class CalorieLogCreate(BaseModel):
+    member_name: str = ""
+    date: str = ""
+    items: str = ""
+    total_calories: float = 0
+    notes: str = ""
+
+class CalorieLog(CalorieLogCreate):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
@@ -249,6 +303,211 @@ async def delete_payment(payment_id: str):
         raise HTTPException(status_code=404, detail="Payment not found")
     return {"message": "Payment deleted"}
 
+# ── Attendance ──
+
+@api_router.post("/attendance/checkin")
+async def checkin_by_qr(data: AttendanceCreate):
+    member = None
+    if data.qr_code:
+        member = await db.members.find_one({"qr_code": data.qr_code}, {"_id": 0})
+    elif data.member_id:
+        member = await db.members.find_one({"id": data.member_id}, {"_id": 0})
+    if not member:
+        raise HTTPException(status_code=404, detail="Member not found")
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    existing = await db.attendance.find_one({"member_id": member["id"], "date": today, "check_out": ""}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="Already checked in today. Check out first.")
+    att = Attendance(member_id=member["id"], member_name=member["name"], qr_code=member.get("qr_code", ""))
+    doc = att.model_dump()
+    await db.attendance.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+@api_router.post("/attendance/checkout/{attendance_id}")
+async def checkout(attendance_id: str):
+    now = datetime.now(timezone.utc).isoformat()
+    result = await db.attendance.find_one_and_update(
+        {"id": attendance_id, "check_out": ""},
+        {"$set": {"check_out": now}},
+        return_document=True
+    )
+    if not result:
+        raise HTTPException(status_code=404, detail="Attendance record not found or already checked out")
+    result.pop("_id", None)
+    return result
+
+@api_router.get("/attendance")
+async def get_attendance(date: str = ""):
+    query = {}
+    if date:
+        query["date"] = date
+    items = await db.attendance.find(query, {"_id": 0}).sort("check_in", -1).to_list(1000)
+    return items
+
+@api_router.get("/attendance/member/{member_id}")
+async def get_member_attendance(member_id: str):
+    items = await db.attendance.find({"member_id": member_id}, {"_id": 0}).sort("check_in", -1).to_list(100)
+    return items
+
+@api_router.get("/attendance/today/count")
+async def get_today_attendance_count():
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    count = await db.attendance.count_documents({"date": today})
+    checked_in = await db.attendance.count_documents({"date": today, "check_out": ""})
+    return {"date": today, "total_checkins": count, "currently_in_gym": checked_in}
+
+# ── Workouts CRUD ──
+
+@api_router.get("/workouts")
+async def get_workouts():
+    items = await db.workouts.find({}, {"_id": 0}).to_list(1000)
+    return items
+
+@api_router.post("/workouts")
+async def create_workout(data: WorkoutCreate):
+    obj = Workout(**data.model_dump())
+    doc = obj.model_dump()
+    await db.workouts.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+@api_router.put("/workouts/{workout_id}")
+async def update_workout(workout_id: str, data: WorkoutCreate):
+    update_data = data.model_dump()
+    result = await db.workouts.find_one_and_update(
+        {"id": workout_id}, {"$set": update_data}, return_document=True
+    )
+    if not result:
+        raise HTTPException(status_code=404, detail="Workout not found")
+    result.pop("_id", None)
+    return result
+
+@api_router.delete("/workouts/{workout_id}")
+async def delete_workout(workout_id: str):
+    result = await db.workouts.delete_one({"id": workout_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Workout not found")
+    return {"message": "Workout deleted"}
+
+# ── Calorie Calculator ──
+
+@api_router.post("/calorie/calculate-bmr")
+async def calculate_bmr(data: BMRRequest):
+    if data.gender.lower() == "male":
+        bmr = 10 * data.weight_kg + 6.25 * data.height_cm - 5 * data.age + 5
+    else:
+        bmr = 10 * data.weight_kg + 6.25 * data.height_cm - 5 * data.age - 161
+    multipliers = {"sedentary": 1.2, "light": 1.375, "moderate": 1.55, "active": 1.725, "very_active": 1.9}
+    tdee = bmr * multipliers.get(data.activity_level, 1.55)
+    return {
+        "bmr": round(bmr, 1),
+        "tdee": round(tdee, 1),
+        "weight_loss": round(tdee - 500, 1),
+        "weight_gain": round(tdee + 500, 1),
+    }
+
+@api_router.get("/calorie/food-items")
+async def get_food_items():
+    return [
+        {"name": "Rice (cooked)", "calories": 130, "protein": 2.7, "carbs": 28, "fat": 0.3, "category": "Grains", "serving": "100g"},
+        {"name": "Roti/Chapati", "calories": 104, "protein": 3.1, "carbs": 18.3, "fat": 2.6, "category": "Grains", "serving": "1 piece"},
+        {"name": "Dal (Toor)", "calories": 120, "protein": 7.5, "carbs": 18, "fat": 1.5, "category": "Lentils", "serving": "1 cup"},
+        {"name": "Chicken Breast", "calories": 165, "protein": 31, "carbs": 0, "fat": 3.6, "category": "Protein", "serving": "100g"},
+        {"name": "Paneer", "calories": 265, "protein": 18.3, "carbs": 1.2, "fat": 20.8, "category": "Dairy", "serving": "100g"},
+        {"name": "Egg (boiled)", "calories": 78, "protein": 6.3, "carbs": 0.6, "fat": 5.3, "category": "Protein", "serving": "1 large"},
+        {"name": "Banana", "calories": 89, "protein": 1.1, "carbs": 22.8, "fat": 0.3, "category": "Fruits", "serving": "1 medium"},
+        {"name": "Apple", "calories": 52, "protein": 0.3, "carbs": 13.8, "fat": 0.2, "category": "Fruits", "serving": "1 medium"},
+        {"name": "Milk (full cream)", "calories": 61, "protein": 3.2, "carbs": 4.8, "fat": 3.3, "category": "Dairy", "serving": "100ml"},
+        {"name": "Curd/Yogurt", "calories": 60, "protein": 3.5, "carbs": 4.7, "fat": 3.3, "category": "Dairy", "serving": "100g"},
+        {"name": "Oats", "calories": 389, "protein": 16.9, "carbs": 66.3, "fat": 6.9, "category": "Grains", "serving": "100g"},
+        {"name": "Whey Protein", "calories": 120, "protein": 24, "carbs": 3, "fat": 1.5, "category": "Supplement", "serving": "1 scoop"},
+        {"name": "Almonds", "calories": 576, "protein": 21.2, "carbs": 21.7, "fat": 49.4, "category": "Nuts", "serving": "100g"},
+        {"name": "Sweet Potato", "calories": 86, "protein": 1.6, "carbs": 20.1, "fat": 0.1, "category": "Vegetables", "serving": "100g"},
+        {"name": "Broccoli", "calories": 34, "protein": 2.8, "carbs": 6.6, "fat": 0.4, "category": "Vegetables", "serving": "100g"},
+        {"name": "Salmon/Fish", "calories": 208, "protein": 20, "carbs": 0, "fat": 13, "category": "Protein", "serving": "100g"},
+        {"name": "Peanut Butter", "calories": 588, "protein": 25, "carbs": 20, "fat": 50, "category": "Nuts", "serving": "100g"},
+        {"name": "Idli", "calories": 39, "protein": 2, "carbs": 8, "fat": 0.1, "category": "Grains", "serving": "1 piece"},
+        {"name": "Dosa", "calories": 168, "protein": 3.9, "carbs": 25, "fat": 5.2, "category": "Grains", "serving": "1 piece"},
+        {"name": "Samosa", "calories": 262, "protein": 3.5, "carbs": 24.4, "fat": 17.1, "category": "Snacks", "serving": "1 piece"},
+    ]
+
+@api_router.get("/calorie/logs")
+async def get_calorie_logs():
+    items = await db.calorie_logs.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    return items
+
+@api_router.post("/calorie/logs")
+async def create_calorie_log(data: CalorieLogCreate):
+    obj = CalorieLog(**data.model_dump())
+    doc = obj.model_dump()
+    await db.calorie_logs.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+@api_router.delete("/calorie/logs/{log_id}")
+async def delete_calorie_log(log_id: str):
+    result = await db.calorie_logs.delete_one({"id": log_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Log not found")
+    return {"message": "Log deleted"}
+
+# ── Reports ──
+
+@api_router.get("/reports/financial")
+async def get_financial_report():
+    payments = await db.payments.find({}, {"_id": 0}).to_list(10000)
+    total = sum(p.get("amount", 0) for p in payments if p.get("status") == "paid")
+    by_method = {}
+    by_plan = {}
+    for p in payments:
+        if p.get("status") == "paid":
+            m = p.get("payment_method", "unknown")
+            by_method[m] = by_method.get(m, 0) + p.get("amount", 0)
+            pl = p.get("plan_name", "unknown")
+            by_plan[pl] = by_plan.get(pl, 0) + p.get("amount", 0)
+    return {
+        "total_revenue": total,
+        "total_transactions": len(payments),
+        "by_method": [{"name": k, "amount": round(v, 2)} for k, v in by_method.items()],
+        "by_plan": [{"name": k, "amount": round(v, 2)} for k, v in by_plan.items()],
+    }
+
+@api_router.get("/reports/attendance")
+async def get_attendance_report():
+    records = await db.attendance.find({}, {"_id": 0}).to_list(10000)
+    by_date = {}
+    for r in records:
+        d = r.get("date", "unknown")
+        by_date[d] = by_date.get(d, 0) + 1
+    sorted_dates = sorted(by_date.items(), key=lambda x: x[0], reverse=True)[:30]
+    return {
+        "total_records": len(records),
+        "daily_attendance": [{"date": d, "count": c} for d, c in sorted_dates],
+    }
+
+@api_router.get("/reports/members")
+async def get_members_report():
+    total = await db.members.count_documents({})
+    active = await db.members.count_documents({"membership_status": "active"})
+    expired = await db.members.count_documents({"membership_status": "expired"})
+    frozen = await db.members.count_documents({"membership_status": "frozen"})
+    by_gender = {}
+    members = await db.members.find({}, {"_id": 0, "gender": 1, "membership_plan": 1}).to_list(10000)
+    for m in members:
+        g = m.get("gender", "Unknown")
+        by_gender[g] = by_gender.get(g, 0) + 1
+    by_plan = {}
+    for m in members:
+        p = m.get("membership_plan", "None")
+        if p:
+            by_plan[p] = by_plan.get(p, 0) + 1
+    return {
+        "total": total, "active": active, "expired": expired, "frozen": frozen,
+        "by_gender": [{"name": k, "value": v} for k, v in by_gender.items()],
+        "by_plan": [{"name": k, "value": v} for k, v in by_plan.items()],
+    }
+
 # ── Dashboard Stats ──
 
 @api_router.get("/dashboard/stats")
@@ -318,14 +577,14 @@ async def seed_data():
     await db.trainers.insert_many(trainers_data)
 
     members_data = [
-        {"id": str(uuid.uuid4()), "name": "Alex Johnson", "email": "alex@email.com", "phone": "555-1001", "gender": "Male", "join_date": "2025-01-15", "membership_plan": "Elite Annual", "membership_status": "active", "emergency_contact": "555-9001", "notes": "", "created_at": datetime.now(timezone.utc).isoformat()},
-        {"id": str(uuid.uuid4()), "name": "Emily Davis", "email": "emily@email.com", "phone": "555-1002", "gender": "Female", "join_date": "2025-02-01", "membership_plan": "Pro Quarterly", "membership_status": "active", "emergency_contact": "555-9002", "notes": "", "created_at": datetime.now(timezone.utc).isoformat()},
-        {"id": str(uuid.uuid4()), "name": "Ryan Cooper", "email": "ryan@email.com", "phone": "555-1003", "gender": "Male", "join_date": "2024-11-10", "membership_plan": "Basic Monthly", "membership_status": "expired", "emergency_contact": "555-9003", "notes": "Interested in renewal", "created_at": datetime.now(timezone.utc).isoformat()},
-        {"id": str(uuid.uuid4()), "name": "Mia Thompson", "email": "mia@email.com", "phone": "555-1004", "gender": "Female", "join_date": "2025-03-20", "membership_plan": "Elite Annual", "membership_status": "active", "emergency_contact": "555-9004", "notes": "", "created_at": datetime.now(timezone.utc).isoformat()},
-        {"id": str(uuid.uuid4()), "name": "Chris Walker", "email": "chris@email.com", "phone": "555-1005", "gender": "Male", "join_date": "2025-01-05", "membership_plan": "Pro Quarterly", "membership_status": "active", "emergency_contact": "555-9005", "notes": "", "created_at": datetime.now(timezone.utc).isoformat()},
-        {"id": str(uuid.uuid4()), "name": "Sofia Martinez", "email": "sofia@email.com", "phone": "555-1006", "gender": "Female", "join_date": "2024-09-01", "membership_plan": "Basic Monthly", "membership_status": "frozen", "emergency_contact": "555-9006", "notes": "On medical leave", "created_at": datetime.now(timezone.utc).isoformat()},
-        {"id": str(uuid.uuid4()), "name": "Daniel Kim", "email": "daniel@email.com", "phone": "555-1007", "gender": "Male", "join_date": "2025-04-01", "membership_plan": "Elite Annual", "membership_status": "active", "emergency_contact": "555-9007", "notes": "", "created_at": datetime.now(timezone.utc).isoformat()},
-        {"id": str(uuid.uuid4()), "name": "Olivia Brown", "email": "olivia@email.com", "phone": "555-1008", "gender": "Female", "join_date": "2025-02-14", "membership_plan": "Pro Quarterly", "membership_status": "active", "emergency_contact": "555-9008", "notes": "", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": str(uuid.uuid4()), "name": "Alex Johnson", "email": "alex@email.com", "phone": "555-1001", "gender": "Male", "join_date": "2025-01-15", "membership_plan": "Elite Annual", "membership_status": "active", "emergency_contact": "555-9001", "notes": "", "height_cm": 180, "weight_kg": 82, "blood_group": "O+", "medical_conditions": "", "fitness_goal": "Muscle gain", "qr_code": "AJ001MEM", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": str(uuid.uuid4()), "name": "Emily Davis", "email": "emily@email.com", "phone": "555-1002", "gender": "Female", "join_date": "2025-02-01", "membership_plan": "Pro Quarterly", "membership_status": "active", "emergency_contact": "555-9002", "notes": "", "height_cm": 165, "weight_kg": 58, "blood_group": "A+", "medical_conditions": "", "fitness_goal": "Weight loss", "qr_code": "ED002MEM", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": str(uuid.uuid4()), "name": "Ryan Cooper", "email": "ryan@email.com", "phone": "555-1003", "gender": "Male", "join_date": "2024-11-10", "membership_plan": "Basic Monthly", "membership_status": "expired", "emergency_contact": "555-9003", "notes": "Interested in renewal", "height_cm": 175, "weight_kg": 90, "blood_group": "B+", "medical_conditions": "", "fitness_goal": "General fitness", "qr_code": "RC003MEM", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": str(uuid.uuid4()), "name": "Mia Thompson", "email": "mia@email.com", "phone": "555-1004", "gender": "Female", "join_date": "2025-03-20", "membership_plan": "Elite Annual", "membership_status": "active", "emergency_contact": "555-9004", "notes": "", "height_cm": 170, "weight_kg": 62, "blood_group": "AB+", "medical_conditions": "", "fitness_goal": "Flexibility", "qr_code": "MT004MEM", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": str(uuid.uuid4()), "name": "Chris Walker", "email": "chris@email.com", "phone": "555-1005", "gender": "Male", "join_date": "2025-01-05", "membership_plan": "Pro Quarterly", "membership_status": "active", "emergency_contact": "555-9005", "notes": "", "height_cm": 185, "weight_kg": 88, "blood_group": "O-", "medical_conditions": "", "fitness_goal": "Strength", "qr_code": "CW005MEM", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": str(uuid.uuid4()), "name": "Sofia Martinez", "email": "sofia@email.com", "phone": "555-1006", "gender": "Female", "join_date": "2024-09-01", "membership_plan": "Basic Monthly", "membership_status": "frozen", "emergency_contact": "555-9006", "notes": "On medical leave", "height_cm": 160, "weight_kg": 55, "blood_group": "A-", "medical_conditions": "Knee injury", "fitness_goal": "Recovery", "qr_code": "SM006MEM", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": str(uuid.uuid4()), "name": "Daniel Kim", "email": "daniel@email.com", "phone": "555-1007", "gender": "Male", "join_date": "2025-04-01", "membership_plan": "Elite Annual", "membership_status": "active", "emergency_contact": "555-9007", "notes": "", "height_cm": 178, "weight_kg": 75, "blood_group": "B-", "medical_conditions": "", "fitness_goal": "Endurance", "qr_code": "DK007MEM", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": str(uuid.uuid4()), "name": "Olivia Brown", "email": "olivia@email.com", "phone": "555-1008", "gender": "Female", "join_date": "2025-02-14", "membership_plan": "Pro Quarterly", "membership_status": "active", "emergency_contact": "555-9008", "notes": "", "height_cm": 168, "weight_kg": 60, "blood_group": "O+", "medical_conditions": "", "fitness_goal": "Toning", "qr_code": "OB008MEM", "created_at": datetime.now(timezone.utc).isoformat()},
     ]
     await db.members.insert_many(members_data)
 
@@ -348,6 +607,14 @@ async def seed_data():
         {"id": str(uuid.uuid4()), "member_name": "Ryan Cooper", "amount": 29.99, "payment_date": "2024-11-10", "payment_method": "cash", "plan_name": "Basic Monthly", "status": "paid", "notes": "", "created_at": datetime.now(timezone.utc).isoformat()},
     ]
     await db.payments.insert_many(payments_data)
+
+    workouts_data = [
+        {"id": str(uuid.uuid4()), "name": "Full Body Blast", "trainer_name": "Marcus Steel", "exercises": "Squats, Bench Press, Deadlifts, Pull-ups, Shoulder Press", "duration_min": 60, "difficulty": "advanced", "description": "Complete full body strength workout", "assigned_members": "Alex Johnson, Chris Walker", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": str(uuid.uuid4()), "name": "Cardio Burn", "trainer_name": "Sarah Chen", "exercises": "Treadmill, Jump Rope, Burpees, Mountain Climbers, Box Jumps", "duration_min": 45, "difficulty": "intermediate", "description": "High intensity cardio session", "assigned_members": "Emily Davis, Mia Thompson", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": str(uuid.uuid4()), "name": "Yoga Recovery", "trainer_name": "Lisa Park", "exercises": "Sun Salutation, Warrior Poses, Downward Dog, Child Pose, Savasana", "duration_min": 50, "difficulty": "beginner", "description": "Relaxing yoga for recovery", "assigned_members": "Sofia Martinez, Olivia Brown", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": str(uuid.uuid4()), "name": "CrossFit Grind", "trainer_name": "Jake Morrison", "exercises": "Thrusters, Wall Balls, Rope Climbs, Kettlebell Swings, Double Unders", "duration_min": 40, "difficulty": "advanced", "description": "Intense CrossFit WOD", "assigned_members": "Daniel Kim, Ryan Cooper", "created_at": datetime.now(timezone.utc).isoformat()},
+    ]
+    await db.workouts.insert_many(workouts_data)
 
     return {"message": "Seed data created successfully"}
 

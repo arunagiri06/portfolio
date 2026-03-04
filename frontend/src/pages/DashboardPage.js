@@ -108,14 +108,22 @@ export default function DashboardPage() {
 
   return (
     <div data-testid="dashboard-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6">
-      {/* Header */}
-      <div className="animate-fade-in">
-        <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">
-          Dashboard
-        </h1>
-        <p className="text-sm font-medium text-muted-foreground mt-1">
-          Overview of your gym performance
-        </p>
+      {/* Hero Banner */}
+      <div className="relative rounded-sm overflow-hidden h-[180px] animate-fade-in">
+        <img
+          src="https://images.pexels.com/photos/1552103/pexels-photo-1552103.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+          alt="Gym"
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent" />
+        <div className="absolute bottom-6 left-6">
+          <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">
+            Dashboard
+          </h1>
+          <p className="text-sm font-medium text-white/70 mt-1">
+            Overview of your gym performance
+          </p>
+        </div>
       </div>
 
       {/* Stat Cards */}
@@ -141,7 +149,7 @@ export default function DashboardPage() {
           <StatCard
             icon={DollarSign}
             label="Total Revenue"
-            value={`$${stats.total_revenue.toLocaleString()}`}
+            value={`₹${stats.total_revenue.toLocaleString('en-IN')}`}
             trend="+8% this month"
             color="warning"
           />
@@ -303,7 +311,7 @@ export default function DashboardPage() {
                   <p className="text-xs text-muted-foreground">{p.plan_name}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-bold text-success">${p.amount}</p>
+                  <p className="text-sm font-bold text-success">₹{p.amount}</p>
                   <p className="text-[10px] text-muted-foreground uppercase">{p.payment_method}</p>
                 </div>
               </div>

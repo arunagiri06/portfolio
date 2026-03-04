@@ -118,7 +118,7 @@ export default function PaymentsPage() {
             </div>
             <div>
               <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Total Collected</p>
-              <p className="text-2xl font-bold font-heading tracking-tighter text-success">${totalPaid.toLocaleString()}</p>
+              <p className="text-2xl font-bold font-heading tracking-tighter text-success">₹{totalPaid.toLocaleString('en-IN')}</p>
             </div>
           </CardContent>
         </Card>
@@ -141,7 +141,7 @@ export default function PaymentsPage() {
             <div>
               <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Avg Transaction</p>
               <p className="text-2xl font-bold font-heading tracking-tighter text-foreground">
-                ${payments.length > 0 ? (totalPaid / payments.length).toFixed(2) : "0"}
+                ₹{payments.length > 0 ? (totalPaid / payments.length).toFixed(2) : "0"}
               </p>
             </div>
           </CardContent>
@@ -172,7 +172,7 @@ export default function PaymentsPage() {
                 <TableRow key={p.id} data-testid={`payment-row-${i}`} className="border-white/5">
                   <TableCell className="font-medium">{p.member_name}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{p.plan_name}</TableCell>
-                  <TableCell className="text-sm font-bold text-success">${p.amount.toFixed(2)}</TableCell>
+                  <TableCell className="text-sm font-bold text-success">₹{p.amount.toFixed(2)}</TableCell>
                   <TableCell className="text-sm text-muted-foreground capitalize">{p.payment_method}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{p.payment_date}</TableCell>
                   <TableCell>
@@ -223,13 +223,13 @@ export default function PaymentsPage() {
                   <SelectTrigger data-testid="payment-plan-select" className="bg-background border-white/10 rounded-sm"><SelectValue placeholder="Select plan" /></SelectTrigger>
                   <SelectContent>
                     {plans.map((p) => (
-                      <SelectItem key={p.id} value={p.name}>{p.name} - ${p.price}</SelectItem>
+                      <SelectItem key={p.id} value={p.name}>{p.name} - ₹{p.price}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Amount ($)</Label>
+                <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Amount (₹)</Label>
                 <Input data-testid="payment-amount-input" type="number" step="0.01" required value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="bg-background border-white/10 rounded-sm" />
               </div>
               <div className="space-y-1.5">

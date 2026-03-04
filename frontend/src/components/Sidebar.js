@@ -7,15 +7,23 @@ import {
   CreditCard,
   ClipboardList,
   Zap,
+  ScanLine,
+  Flame,
+  BarChart3,
+  Target,
 } from "lucide-react";
 
 const navItems = [
   { to: "/", icon: LayoutDashboard, label: "Dashboard" },
   { to: "/members", icon: Users, label: "Members" },
+  { to: "/attendance", icon: ScanLine, label: "Attendance" },
   { to: "/trainers", icon: Dumbbell, label: "Trainers" },
+  { to: "/workouts", icon: Target, label: "Workouts" },
   { to: "/classes", icon: CalendarDays, label: "Classes" },
   { to: "/plans", icon: ClipboardList, label: "Plans" },
   { to: "/payments", icon: CreditCard, label: "Payments" },
+  { to: "/calories", icon: Flame, label: "Calories" },
+  { to: "/reports", icon: BarChart3, label: "Reports" },
 ];
 
 export const Sidebar = () => {

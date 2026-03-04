@@ -115,7 +115,7 @@ export default function PlansPage() {
                 </p>
               </div>
               <div className="mb-6">
-                <span className="text-4xl font-black font-heading tracking-tighter text-foreground">${p.price}</span>
+                <span className="text-4xl font-black font-heading tracking-tighter text-foreground">₹{p.price}</span>
                 <span className="text-sm text-muted-foreground ml-1">/ {p.duration_months}mo</span>
               </div>
               {p.features && (
@@ -166,7 +166,7 @@ export default function PlansPage() {
                 <Input data-testid="plan-duration-input" type="number" min="1" value={form.duration_months} onChange={(e) => setForm({ ...form, duration_months: e.target.value })} className="bg-background border-white/10 rounded-sm" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Price ($)</Label>
+                <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Price (₹)</Label>
                 <Input data-testid="plan-price-input" type="number" step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className="bg-background border-white/10 rounded-sm" />
               </div>
               <div className="space-y-1.5">

@@ -8,6 +8,10 @@ import TrainersPage from "@/pages/TrainersPage";
 import ClassesPage from "@/pages/ClassesPage";
 import PlansPage from "@/pages/PlansPage";
 import PaymentsPage from "@/pages/PaymentsPage";
+import AttendancePage from "@/pages/AttendancePage";
+import WorkoutPage from "@/pages/WorkoutPage";
+import CaloriePage from "@/pages/CaloriePage";
+import ReportsPage from "@/pages/ReportsPage";
 
 function App() {
   return (
@@ -22,6 +26,10 @@ function App() {
             <Route path="/classes" element={<ClassesPage />} />
             <Route path="/plans" element={<PlansPage />} />
             <Route path="/payments" element={<PaymentsPage />} />
+            <Route path="/attendance" element={<AttendancePage />} />
+            <Route path="/workouts" element={<WorkoutPage />} />
+            <Route path="/calories" element={<CaloriePage />} />
+            <Route path="/reports" element={<ReportsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

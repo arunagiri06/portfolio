@@ -340,6 +340,259 @@ class GymAPITester:
 
         return True
 
+    def test_attendance_apis(self):
+        """Test Attendance APIs (NEW FEATURE)"""
+        # Test GET today's attendance count
+        try:
+            response = requests.get(f"{self.base_url}/attendance/today/count", timeout=10)
+            success = response.status_code == 200
+            if success:
+                data = response.json()
+                required_fields = ["date", "total_checkins", "currently_in_gym"]
+                for field in required_fields:
+                    if field not in data:
+                        success = False
+                        break
+            self.log_test("GET Attendance Today Count", success, f"Status: {response.status_code}" if not success else "")
+        except Exception as e:
+            self.log_test("GET Attendance Today Count", False, str(e))
+            return False
+
+        # Test GET all attendance records
+        try:
+            response = requests.get(f"{self.base_url}/attendance", timeout=10)
+            success = response.status_code == 200
+            self.log_test("GET Attendance Records", success, f"Status: {response.status_code}" if not success else "")
+        except Exception as e:
+            self.log_test("GET Attendance Records", False, str(e))
+            return False
+
+        # Test GET attendance by date
+        try:
+            today = datetime.now().strftime("%Y-%m-%d")
+            response = requests.get(f"{self.base_url}/attendance?date={today}", timeout=10)
+            success = response.status_code == 200
+            self.log_test("GET Attendance by Date", success, f"Status: {response.status_code}" if not success else "")
+        except Exception as e:
+            self.log_test("GET Attendance by Date", False, str(e))
+
+        # Test checkin by QR code (using existing member's QR code)
+        try:
+            # First get members to get a QR code
+            members_resp = requests.get(f"{self.base_url}/members", timeout=10)
+            if members_resp.status_code == 200:
+                members = members_resp.json()
+                if members:
+                    test_qr = members[0].get("qr_code", "")
+                    if test_qr:
+                        checkin_data = {"qr_code": test_qr}
+                        response = requests.post(f"{self.base_url}/attendance/checkin", json=checkin_data, timeout=10)
+                        success = response.status_code == 200
+                        if success:
+                            attendance_data = response.json()
+                            # Test checkout
+                            if "id" in attendance_data:
+                                checkout_resp = requests.post(f"{self.base_url}/attendance/checkout/{attendance_data['id']}", timeout=10)
+                                checkout_success = checkout_resp.status_code == 200
+                                self.log_test("POST Attendance Checkout", checkout_success, f"Status: {checkout_resp.status_code}" if not checkout_success else "")
+                        self.log_test("POST Attendance Checkin (QR)", success, f"Status: {response.status_code}" if not success else "")
+                    else:
+                        self.log_test("POST Attendance Checkin (QR)", False, "No QR code found in members")
+                else:
+                    self.log_test("POST Attendance Checkin (QR)", False, "No members found for testing")
+            else:
+                self.log_test("POST Attendance Checkin (QR)", False, "Could not fetch members")
+        except Exception as e:
+            self.log_test("POST Attendance Checkin (QR)", False, str(e))
+
+        return True
+
+    def test_workouts_crud(self):
+        """Test Workouts CRUD APIs (NEW FEATURE)"""
+        # Test GET workouts
+        try:
+            response = requests.get(f"{self.base_url}/workouts", timeout=10)
+            success = response.status_code == 200
+            self.log_test("GET Workouts", success, f"Status: {response.status_code}" if not success else "")
+            if not success:
+                return False
+        except Exception as e:
+            self.log_test("GET Workouts", False, str(e))
+            return False
+
+        # Test POST workout
+        try:
+            new_workout = {
+                "name": "Test Workout",
+                "trainer_name": "Test Trainer",
+                "exercises": "Push-ups, Squats, Lunges",
+                "duration_min": 45,
+                "difficulty": "intermediate",
+                "description": "Test workout description",
+                "assigned_members": "Test Member 1, Test Member 2"
+            }
+            response = requests.post(f"{self.base_url}/workouts", json=new_workout, timeout=10)
+            success = response.status_code == 200
+            if success:
+                workout_data = response.json()
+                workout_id = workout_data["id"]
+                
+                # Test PUT workout
+                try:
+                    update_data = {**new_workout, "name": "Updated Test Workout"}
+                    response = requests.put(f"{self.base_url}/workouts/{workout_id}", json=update_data, timeout=10)
+                    success = response.status_code == 200
+                    self.log_test("PUT Workout", success, f"Status: {response.status_code}" if not success else "")
+                except Exception as e:
+                    self.log_test("PUT Workout", False, str(e))
+
+                # Test DELETE workout
+                try:
+                    response = requests.delete(f"{self.base_url}/workouts/{workout_id}", timeout=10)
+                    success = response.status_code == 200
+                    self.log_test("DELETE Workout", success, f"Status: {response.status_code}" if not success else "")
+                except Exception as e:
+                    self.log_test("DELETE Workout", False, str(e))
+                    
+            self.log_test("POST Workout", success, f"Status: {response.status_code}" if not success else "")
+        except Exception as e:
+            self.log_test("POST Workout", False, str(e))
+            return False
+
+        return True
+
+    def test_calorie_apis(self):
+        """Test Calorie Calculator APIs (NEW FEATURE)"""
+        # Test BMR calculation
+        try:
+            bmr_data = {
+                "age": 25,
+                "gender": "male",
+                "weight_kg": 70,
+                "height_cm": 175,
+                "activity_level": "moderate"
+            }
+            response = requests.post(f"{self.base_url}/calorie/calculate-bmr", json=bmr_data, timeout=10)
+            success = response.status_code == 200
+            if success:
+                data = response.json()
+                required_fields = ["bmr", "tdee", "weight_loss", "weight_gain"]
+                for field in required_fields:
+                    if field not in data:
+                        success = False
+                        break
+            self.log_test("POST Calculate BMR", success, f"Status: {response.status_code}" if not success else "")
+        except Exception as e:
+            self.log_test("POST Calculate BMR", False, str(e))
+            return False
+
+        # Test GET food items
+        try:
+            response = requests.get(f"{self.base_url}/calorie/food-items", timeout=10)
+            success = response.status_code == 200
+            if success:
+                food_items = response.json()
+                # Check if it returns a list and has expected food item structure
+                if isinstance(food_items, list) and len(food_items) > 0:
+                    first_item = food_items[0]
+                    required_fields = ["name", "calories", "protein", "carbs", "fat"]
+                    for field in required_fields:
+                        if field not in first_item:
+                            success = False
+                            break
+                else:
+                    success = False
+            self.log_test("GET Food Items", success, f"Status: {response.status_code}" if not success else "")
+        except Exception as e:
+            self.log_test("GET Food Items", False, str(e))
+
+        # Test calorie logs CRUD
+        try:
+            # Test GET calorie logs
+            response = requests.get(f"{self.base_url}/calorie/logs", timeout=10)
+            success = response.status_code == 200
+            self.log_test("GET Calorie Logs", success, f"Status: {response.status_code}" if not success else "")
+            
+            # Test POST calorie log
+            log_data = {
+                "member_name": "Test Member",
+                "date": datetime.now().strftime("%Y-%m-%d"),
+                "items": "Rice 1 cup, Chicken 100g",
+                "total_calories": 350,
+                "notes": "Test log"
+            }
+            response = requests.post(f"{self.base_url}/calorie/logs", json=log_data, timeout=10)
+            success = response.status_code == 200
+            log_id = None
+            if success:
+                log_response = response.json()
+                log_id = log_response.get("id")
+            self.log_test("POST Calorie Log", success, f"Status: {response.status_code}" if not success else "")
+
+            # Test DELETE calorie log
+            if log_id:
+                try:
+                    response = requests.delete(f"{self.base_url}/calorie/logs/{log_id}", timeout=10)
+                    success = response.status_code == 200
+                    self.log_test("DELETE Calorie Log", success, f"Status: {response.status_code}" if not success else "")
+                except Exception as e:
+                    self.log_test("DELETE Calorie Log", False, str(e))
+
+        except Exception as e:
+            self.log_test("GET/POST Calorie Logs", False, str(e))
+
+        return True
+
+    def test_reports_apis(self):
+        """Test Reports APIs (NEW FEATURE)"""
+        # Test financial report
+        try:
+            response = requests.get(f"{self.base_url}/reports/financial", timeout=10)
+            success = response.status_code == 200
+            if success:
+                data = response.json()
+                required_fields = ["total_revenue", "total_transactions", "by_method", "by_plan"]
+                for field in required_fields:
+                    if field not in data:
+                        success = False
+                        break
+            self.log_test("GET Financial Report", success, f"Status: {response.status_code}" if not success else "")
+        except Exception as e:
+            self.log_test("GET Financial Report", False, str(e))
+            return False
+
+        # Test attendance report
+        try:
+            response = requests.get(f"{self.base_url}/reports/attendance", timeout=10)
+            success = response.status_code == 200
+            if success:
+                data = response.json()
+                required_fields = ["total_records", "daily_attendance"]
+                for field in required_fields:
+                    if field not in data:
+                        success = False
+                        break
+            self.log_test("GET Attendance Report", success, f"Status: {response.status_code}" if not success else "")
+        except Exception as e:
+            self.log_test("GET Attendance Report", False, str(e))
+
+        # Test members report
+        try:
+            response = requests.get(f"{self.base_url}/reports/members", timeout=10)
+            success = response.status_code == 200
+            if success:
+                data = response.json()
+                required_fields = ["total", "active", "expired", "frozen", "by_gender", "by_plan"]
+                for field in required_fields:
+                    if field not in data:
+                        success = False
+                        break
+            self.log_test("GET Members Report", success, f"Status: {response.status_code}" if not success else "")
+        except Exception as e:
+            self.log_test("GET Members Report", False, str(e))
+
+        return True
+
     def test_seed_endpoint(self):
         """Test seed data endpoint"""
         try:
@@ -369,7 +622,7 @@ class GymAPITester:
 
     def run_all_tests(self):
         """Run all API tests"""
-        print("🏋️  Starting IronForge Gym Management API Tests\n")
+        print("🏋️  Starting IronForge Gym Management API Tests (Enhanced with NEW features)\n")
         
         # Test API health first
         if not self.test_api_health():
@@ -383,6 +636,14 @@ class GymAPITester:
         self.test_classes_crud()
         self.test_plans_crud()
         self.test_payments_crud()
+        
+        # NEW ENHANCED FEATURES
+        print("\n🆕 Testing NEW Enhanced Features...")
+        self.test_attendance_apis()
+        self.test_workouts_crud()
+        self.test_calorie_apis()
+        self.test_reports_apis()
+        
         self.test_seed_endpoint()
 
         # Cleanup
