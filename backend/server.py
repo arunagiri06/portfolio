@@ -425,6 +425,8 @@ async def create_stripe_checkout(data: StripeCheckoutRequest):
     stripe_checkout = StripeCheckout(api_key=stripe_api_key, webhook_url=webhook_url)
 
     amount = float(plan["price"])
+    if amount < 50.0:
+        raise HTTPException(status_code=400, detail="Minimum payment amount is ₹50. Please contact the gym for this plan.")
     checkout_request = CheckoutSessionRequest(
         amount=amount,
         currency="inr",

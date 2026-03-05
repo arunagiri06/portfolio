@@ -1,13 +1,22 @@
 # IronForge Gym Management - PRD
 
 ## Original Problem Statement
-Gym management app with admin auth (Arun/arun@1234), QR attendance, calorie calculator with AI food photo scanner, member feedback, notifications, reports, workout management. All amounts in Indian Rupees. Everything admin-controlled.
+Gym management app with admin auth (Arun/arun@1234), QR attendance, calorie calculator with AI food photo scanner, member feedback, notifications, reports, workout management. All amounts in Indian Rupees. Everything admin-controlled. Two portals: Admin (protected) and Member (public).
 
 ## Architecture
 - **Frontend**: React + Tailwind + Shadcn/UI + Recharts + html5-qrcode + qrcode.react
-- **Backend**: FastAPI + Motor + JWT auth (python-jose) + OpenAI vision (emergentintegrations)
+- **Backend**: FastAPI + Motor + JWT auth (python-jose) + OpenAI vision (emergentintegrations) + Stripe (emergentintegrations)
 - **Database**: MongoDB
 - **Auth**: JWT-based, hardcoded admin: Arun/arun@1234
+- **Payments**: Stripe via emergentintegrations (test key: sk_test_emergent)
+
+## Two Portals
+
+### Admin Portal (Login Required: Arun/arun@1234)
+- Dashboard, Members, Attendance, Trainers, Workouts, Classes, Plans, Payments, Calories, Reports, Feedback, QR Generator
+
+### Member Portal (Public, No Login)
+- Workouts, Classes, Plans (with Pay Now), Gym Info, Calories Calculator, Feedback Form
 
 ## Implemented Features
 
@@ -20,39 +29,45 @@ Gym management app with admin auth (Arun/arun@1234), QR attendance, calorie calc
 - Reports page, Indian Rupee currency, hero image on dashboard
 
 ### Phase 3: Auth + Feedback + AI
-- Admin login (Arun/arun@1234) with JWT protection
-- Public member feedback form at /member-feedback
-- Admin feedback management (view, reply, delete, status tracking)
-- Notifications system (new member, payment, feedback alerts)
-- AI food photo scanner using OpenAI GPT-4o vision via emergentintegrations
-- Enhanced member profiles with health data
-- Full admin CRUD control, logout functionality
+- Admin login with JWT protection
+- Public member feedback form
+- Admin feedback management
+- Notifications system
+- AI food photo scanner via OpenAI GPT-4o vision
+- Full admin CRUD control
 
 ### Phase 4: Public Portal & Advanced Tools
-- Dual attendance system (Member + Trainer tabs with QR scanning)
-- QR Code Generator (single + bulk creation) for admin
-- Public Portal for non-admin users (workouts, classes, plans access)
+- Dual attendance system (Member + Trainer)
+- QR Code Generator (single + bulk)
+- Public Portal for gym users
 - Public Calorie Calculator page
 - Feedback reporting endpoints
 
 ### Phase 5: Crystal Glass-Morphism UI Redesign (Feb 2026)
-- **Dark Crystal Theme** for all admin pages: glass-morphism cards, cyan accent glow, floating crystal orbs, frosted sidebar
-- **White Crystal Theme** for all public pages: light frosted glass cards, sky-blue accents, clean bright design
-- **Enhanced Dashboard**: All-in-one view with 6 stat cards, attendance quick view (4 cards), plan distribution chart, membership pie chart, recent members, recent payments, recent feedback
-- **Login Page**: Crystal glass card with floating orbs background
-- **Sidebar**: Glass-morphism with active nav indicator, admin profile, notification badge
-- Barlow Condensed heading font + Manrope body font
-- Custom scrollbar, shimmer animations, hover micro-interactions
-- Consistent rounded-xl borders across all components
+- Dark Crystal Theme for admin, White Crystal Theme for public
+- Enhanced all-in-one Dashboard
+- Barlow Condensed + Manrope fonts
+- Glass-morphism cards, floating orbs, shimmer animations
 
-## Testing Results (Latest - Iteration 5)
-- Backend: 100%
+### Phase 6: Stripe Payments + Animations (Feb 2026)
+- Stripe checkout integration (Pay Now on membership plans)
+- Payment success page with status polling
+- POST /api/stripe/checkout, GET /api/stripe/status/{session_id}
+- Webhook endpoint: POST /api/webhook/stripe
+- payment_transactions collection in MongoDB
+- Micro-animations: animate-slide-up, animate-fade-in, animate-scale-in, crystal-glow
+- Hover effects, staggered entrance animations
+- Gym Info tab on public portal
+
+## Testing Results (Latest - Iteration 6)
+- Backend: 100% (15/15)
 - Frontend: 100%
-- Bug fixed: MembersPage type conversion for height_cm/weight_kg
+- Stripe: Working for plans >= ₹50
 
 ## Credentials
 - Admin Username: Arun
 - Admin Password: arun@1234
+- Stripe Test Key: sk_test_emergent
 
 ## Backlog
 
@@ -62,8 +77,8 @@ Gym management app with admin auth (Arun/arun@1234), QR attendance, calorie calc
 - Auto membership expiry alerts
 
 ### P2
-- Razorpay payment integration
-- Member self-service portal
+- Razorpay as alternative payment gateway
+- Member self-service portal (with login)
 - Email/SMS notifications
 
 ### Housekeeping

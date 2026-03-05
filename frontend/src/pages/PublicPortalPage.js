@@ -40,7 +40,8 @@ export default function PublicPortalPage() {
         window.location.href = res.data.url;
       }
     } catch (err) {
-      toast.error("Payment initiation failed. Please try again.");
+      const msg = err.response?.data?.detail || "Payment initiation failed. Please try again.";
+      toast.error(msg);
     } finally {
       setLoadingPlan(null);
     }
