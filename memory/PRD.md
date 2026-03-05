@@ -24,6 +24,7 @@ Gym management app with admin auth, QR-based attendance, calorie calculator with
 - Calories (BMR calculator + AI food scanner + food database)
 - Feedback (submission form)
 - My QR Code (generate & download member QR for attendance)
+- My Portal (member self-service dashboard with login)
 
 ## QR Attendance System
 - **Generate**: User enters name → system creates IRONFORGE-MEMBER-XXXXXXXX QR code → stored in qr_registry
@@ -37,9 +38,28 @@ Gym management app with admin auth, QR-based attendance, calorie calculator with
 - **Admin QR Generator** (/admin/qr-generator): Download icons on each card + dialog download buttons
 - Utility: /frontend/src/utils/qrDownload.js — styled card with branding, Canvas API + jsPDF
 
-## Testing Results (Latest - Iteration 11)
-- Backend: 100% (6/6)
-- Frontend: 100% (22 total tests)
+## Member Self-Service Portal (Mar 2026)
+- **Location**: /user/portal (accessible via "My Portal" in sidebar)
+- **Login**: Email-based authentication (no password, uses registered member email)
+- **Token**: JWT stored in localStorage as `member_token` (7-day expiry)
+- **Dashboard Features**:
+  - Stats cards: Total Visits, This Month, Current Streak, Workouts Logged
+  - Weekly Activity chart (last 7 days)
+  - Recent Attendance records with check-in/out times
+  - Profile Info (email, phone, plan, height, weight, blood group, fitness goal)
+  - Workout History (logged workouts)
+- **Backend APIs**:
+  - POST /api/member/login - Email-based login
+  - GET /api/member/profile - Member profile data
+  - GET /api/member/attendance - Attendance history with stats
+  - GET /api/member/stats - Comprehensive stats with weekly activity
+  - GET/POST /api/member/workout-logs - Workout logging
+- **Test Credentials**: alex@email.com (Alex Johnson - Elite Annual member)
+
+## Testing Results (Latest - Iteration 12)
+- Backend: 100% (15/15 tests passed)
+- Frontend: 100% (all flows verified)
+- Member Portal: Verified (login, dashboard, stats, attendance, profile, logout)
 - QR Download: Verified (PNG + PDF on both pages)
 - Bug Fix Verified: Scanner crash (JS error) + Invalid QR rejection — both FIXED (Feb 2026)
 
@@ -52,5 +72,5 @@ Gym management app with admin auth, QR-based attendance, calorie calculator with
 - CSV/PDF report exports
 - Auto membership expiry alerts
 ### P2
-- Member self-service portal with login
-- Email/SMS notifications
+- ~~Member self-service portal with login~~ ✅ DONE (Mar 2026)
+- Email/SMS notifications (SendGrid/Twilio integration)
