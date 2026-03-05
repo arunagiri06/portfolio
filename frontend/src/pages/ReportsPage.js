@@ -16,7 +16,7 @@ const COLORS = ["#007AFF", "#CCFF00", "#FF9500", "#FF3B30", "#A855F7"];
 const ChartTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-card border border-white/10 rounded-sm px-3 py-2 shadow-lg">
+      <div className="bg-card border border-white/10 rounded-xl px-3 py-2 shadow-lg">
         <p className="text-xs font-bold text-foreground">{label}</p>
         <p className="text-xs text-primary font-medium">{payload[0].value}</p>
       </div>
@@ -60,7 +60,7 @@ export default function ReportsPage() {
 
   return (
     <div data-testid="reports-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 crystal-dark-bg min-h-screen">
-      <div>
+      <div className="animate-slide-up">
         <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">
           Reports
         </h1>
@@ -70,10 +70,10 @@ export default function ReportsPage() {
       </div>
 
       {/* Financial Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 animate-fade-in" style={{animationDelay: '0.1s'}}>
         <Card className="glass-dark rounded-xl stat-glass">
           <CardContent className="p-5 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-sm bg-success/10 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center">
               <DollarSign className="w-5 h-5 text-success" strokeWidth={2} />
             </div>
             <div>
@@ -86,7 +86,7 @@ export default function ReportsPage() {
         </Card>
         <Card className="glass-dark rounded-xl stat-glass">
           <CardContent className="p-5 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-sm bg-primary/10 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
               <Users className="w-5 h-5 text-primary" strokeWidth={2} />
             </div>
             <div>
@@ -97,7 +97,7 @@ export default function ReportsPage() {
         </Card>
         <Card className="glass-dark rounded-xl stat-glass">
           <CardContent className="p-5 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-sm bg-warning/10 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-warning/10 flex items-center justify-center">
               <CalendarDays className="w-5 h-5 text-warning" strokeWidth={2} />
             </div>
             <div>

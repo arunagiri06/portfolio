@@ -156,7 +156,7 @@ export default function MembersPage() {
 
   return (
     <div data-testid="members-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 crystal-dark-bg min-h-screen">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-slide-up">
         <div>
           <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">
             Members
@@ -180,7 +180,7 @@ export default function MembersPage() {
       </div>
 
       {/* Search */}
-      <div className="relative max-w-sm">
+      <div className="relative max-w-sm animate-fade-in" style={{animationDelay: '0.1s'}}>
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
           data-testid="member-search-input"
@@ -192,7 +192,7 @@ export default function MembersPage() {
       </div>
 
       {/* Table */}
-      <Card className="glass-dark rounded-xl overflow-hidden">
+      <Card className="glass-dark rounded-xl overflow-hidden animate-slide-up" style={{animationDelay: '0.15s'}}>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
@@ -363,7 +363,7 @@ export default function MembersPage() {
               <Button type="button" variant="secondary" onClick={() => setDialogOpen(false)} data-testid="member-cancel-btn" className="font-bold uppercase tracking-wider rounded-sm">
                 Cancel
               </Button>
-              <Button type="submit" data-testid="member-submit-btn" className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase tracking-wider rounded-sm glow-primary">
+              <Button type="submit" data-testid="member-submit-btn" className="bg-gradient-to-r from-primary to-cyan-400 text-white hover:opacity-90 font-bold uppercase tracking-wider rounded-xl crystal-glow">
                 {editing ? "Update" : "Add"} Member
               </Button>
             </div>

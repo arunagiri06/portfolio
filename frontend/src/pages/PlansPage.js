@@ -89,19 +89,19 @@ export default function PlansPage() {
 
   return (
     <div data-testid="plans-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 crystal-dark-bg min-h-screen">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-slide-up">
         <div>
           <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">Plans</h1>
           <p className="text-sm font-medium text-muted-foreground mt-1">Manage membership plans</p>
         </div>
-        <Button data-testid="add-plan-btn" onClick={() => { setEditing(null); setForm(emptyForm); setDialogOpen(true); }} className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase tracking-wider rounded-sm glow-primary">
+        <Button data-testid="add-plan-btn" onClick={() => { setEditing(null); setForm(emptyForm); setDialogOpen(true); }} className="bg-gradient-to-r from-primary to-cyan-400 text-white hover:opacity-90 font-bold uppercase tracking-wider rounded-xl crystal-glow">
           <Plus className="w-4 h-4 mr-2" strokeWidth={2} />Add Plan
         </Button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {plans.map((p, i) => (
-          <Card key={p.id} data-testid={`plan-card-${i}`} className="glass-dark rounded-xl hover:border-primary/30 transition-all duration-300 relative overflow-hidden">
+          <Card key={p.id} data-testid={`plan-card-${i}`} className="glass-dark rounded-xl hover:border-primary/30 transition-all duration-300 relative overflow-hidden animate-slide-up" style={{animationDelay: `${0.1 * i}s`}}>
             {i === 2 && (
               <div className="absolute top-3 right-3">
                 <Badge className="bg-primary/20 text-primary text-[10px] uppercase tracking-wider font-bold border-0">Popular</Badge>
@@ -186,7 +186,7 @@ export default function PlansPage() {
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="secondary" onClick={() => setDialogOpen(false)} data-testid="plan-cancel-btn" className="font-bold uppercase tracking-wider rounded-sm">Cancel</Button>
-              <Button type="submit" data-testid="plan-submit-btn" className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase tracking-wider rounded-sm glow-primary">{editing ? "Update" : "Create"} Plan</Button>
+              <Button type="submit" data-testid="plan-submit-btn" className="bg-gradient-to-r from-primary to-cyan-400 text-white hover:opacity-90 font-bold uppercase tracking-wider rounded-xl crystal-glow">{editing ? "Update" : "Create"} Plan</Button>
             </div>
           </form>
         </DialogContent>

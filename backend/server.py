@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Header, UploadFile, File
+from fastapi import FastAPI, APIRouter, HTTPException, Header, UploadFile, File, Request
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -11,6 +11,7 @@ import uuid
 from datetime import datetime, timezone
 from jose import jwt
 import base64
+from emergentintegrations.payments.stripe.checkout import StripeCheckout, CheckoutSessionResponse, CheckoutStatusResponse, CheckoutSessionRequest
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -400,6 +401,116 @@ async def delete_payment(payment_id: str, authorization: str = Header(None)):
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Payment not found")
     return {"message": "Payment deleted"}
+
+# ── Stripe Checkout ──
+
+class StripeCheckoutRequest(BaseModel):
+    plan_id: str
+    origin_url: str
+
+@api_router.post("/stripe/checkout")
+async def create_stripe_checkout(data: StripeCheckoutRequest):
+    plan = await db.plans.find_one({"id": data.plan_id}, {"_id": 0})
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plan not found")
+
+    stripe_api_key = os.environ.get("STRIPE_API_KEY")
+    if not stripe_api_key:
+        raise HTTPException(status_code=500, detail="Stripe not configured")
+
+    success_url = f"{data.origin_url}/payment-success?session_id={{CHECKOUT_SESSION_ID}}"
+    cancel_url = f"{data.origin_url}/portal"
+
+    webhook_url = f"{data.origin_url}/api/webhook/stripe"
+    stripe_checkout = StripeCheckout(api_key=stripe_api_key, webhook_url=webhook_url)
+
+    amount = float(plan["price"])
+    checkout_request = CheckoutSessionRequest(
+        amount=amount,
+        currency="inr",
+        success_url=success_url,
+        cancel_url=cancel_url,
+        metadata={
+            "plan_id": plan["id"],
+            "plan_name": plan["name"],
+            "duration_months": str(plan.get("duration_months", 1)),
+        }
+    )
+    session: CheckoutSessionResponse = await stripe_checkout.create_checkout_session(checkout_request)
+
+    txn = {
+        "id": str(uuid.uuid4()),
+        "session_id": session.session_id,
+        "plan_id": plan["id"],
+        "plan_name": plan["name"],
+        "amount": amount,
+        "currency": "inr",
+        "payment_status": "pending",
+        "status": "initiated",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.payment_transactions.insert_one(txn)
+
+    return {"url": session.url, "session_id": session.session_id}
+
+@api_router.get("/stripe/status/{session_id}")
+async def get_stripe_status(session_id: str):
+    stripe_api_key = os.environ.get("STRIPE_API_KEY")
+    if not stripe_api_key:
+        raise HTTPException(status_code=500, detail="Stripe not configured")
+
+    stripe_checkout = StripeCheckout(api_key=stripe_api_key, webhook_url="")
+    checkout_status: CheckoutStatusResponse = await stripe_checkout.get_checkout_status(session_id)
+
+    existing = await db.payment_transactions.find_one({"session_id": session_id}, {"_id": 0})
+    if existing and existing.get("payment_status") != "paid":
+        new_status = checkout_status.payment_status
+        await db.payment_transactions.update_one(
+            {"session_id": session_id},
+            {"$set": {"payment_status": new_status, "status": checkout_status.status}}
+        )
+        if new_status == "paid" and existing.get("payment_status") != "paid":
+            payment_doc = Payment(
+                member_name="Online Payment",
+                amount=existing["amount"],
+                payment_date=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                payment_method="stripe",
+                plan_name=existing.get("plan_name", ""),
+                status="paid",
+                notes=f"Stripe session: {session_id}"
+            ).model_dump()
+            await db.payments.insert_one(payment_doc)
+            await db.notifications.insert_one(Notification(
+                title="Online Payment", message=f"₹{existing['amount']} received for {existing.get('plan_name', 'plan')}", type="payment"
+            ).model_dump())
+
+    return {
+        "status": checkout_status.status,
+        "payment_status": checkout_status.payment_status,
+        "amount_total": checkout_status.amount_total,
+        "currency": checkout_status.currency,
+    }
+
+@api_router.post("/webhook/stripe")
+async def stripe_webhook(request: Request):
+    body = await request.body()
+    sig = request.headers.get("Stripe-Signature", "")
+    stripe_api_key = os.environ.get("STRIPE_API_KEY")
+    if not stripe_api_key:
+        return {"status": "ignored"}
+    try:
+        stripe_checkout = StripeCheckout(api_key=stripe_api_key, webhook_url="")
+        webhook_response = await stripe_checkout.handle_webhook(body, sig)
+        if webhook_response and webhook_response.payment_status == "paid":
+            existing = await db.payment_transactions.find_one({"session_id": webhook_response.session_id}, {"_id": 0})
+            if existing and existing.get("payment_status") != "paid":
+                await db.payment_transactions.update_one(
+                    {"session_id": webhook_response.session_id},
+                    {"$set": {"payment_status": "paid", "status": "complete"}}
+                )
+        return {"status": "ok"}
+    except Exception:
+        return {"status": "error"}
 
 # ── Attendance ──
 
@@ -822,6 +933,19 @@ async def get_public_classes():
 async def get_public_plans():
     items = await db.plans.find({}, {"_id": 0}).to_list(100)
     return items
+
+@api_router.get("/public/gym-info")
+async def get_public_gym_info():
+    total_members = await db.members.count_documents({})
+    total_trainers = await db.trainers.count_documents({})
+    total_classes = await db.classes.count_documents({})
+    total_workouts = await db.workouts.count_documents({})
+    return {
+        "total_members": total_members,
+        "total_trainers": total_trainers,
+        "total_classes": total_classes,
+        "total_workouts": total_workouts,
+    }
 
 # ── Dashboard Stats ──
 

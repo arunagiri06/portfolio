@@ -109,7 +109,7 @@ export default function FeedbackPage() {
 
   return (
     <div data-testid="feedback-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 crystal-dark-bg min-h-screen">
-      <div>
+      <div className="animate-slide-up">
         <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">
           Feedback
         </h1>
@@ -119,7 +119,7 @@ export default function FeedbackPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 animate-fade-in" style={{animationDelay: '0.1s'}}>
         <Card className="glass-dark rounded-xl">
           <CardContent className="p-4 text-center">
             <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Total</p>
@@ -148,7 +148,7 @@ export default function FeedbackPage() {
 
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input data-testid="feedback-search" placeholder="Search feedback..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-card border-white/10 rounded-sm" />
+        <Input data-testid="feedback-search" placeholder="Search feedback..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40" />
       </div>
 
       <Card className="glass-dark rounded-xl">
@@ -218,11 +218,11 @@ export default function FeedbackPage() {
           <div className="space-y-4">
             <div className="space-y-1.5">
               <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Admin Reply</Label>
-              <Input data-testid="reply-text-input" value={replyText} onChange={(e) => setReplyText(e.target.value)} placeholder="Type your reply..." className="bg-background border-white/10 rounded-sm" />
+              <Input data-testid="reply-text-input" value={replyText} onChange={(e) => setReplyText(e.target.value)} placeholder="Type your reply..." className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40" />
             </div>
             <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setReplyDialog(false)} className="font-bold uppercase tracking-wider rounded-sm">Cancel</Button>
-              <Button data-testid="send-reply-btn" onClick={handleReply} className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase tracking-wider rounded-sm glow-primary">Send Reply</Button>
+              <Button variant="secondary" onClick={() => setReplyDialog(false)} className="font-bold uppercase tracking-wider rounded-xl">Cancel</Button>
+              <Button data-testid="send-reply-btn" onClick={handleReply} className="bg-gradient-to-r from-primary to-cyan-400 text-white hover:opacity-90 font-bold uppercase tracking-wider rounded-xl crystal-glow">Send Reply</Button>
             </div>
           </div>
         </DialogContent>

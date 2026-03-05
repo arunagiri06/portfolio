@@ -86,13 +86,13 @@ export default function QRGeneratorPage() {
 
   return (
     <div data-testid="qr-generator-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 crystal-dark-bg min-h-screen">
-      <div>
+      <div className="animate-slide-up">
         <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">QR Generator</h1>
         <p className="text-sm font-medium text-muted-foreground mt-1">Create and manage QR codes for members and trainers</p>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 animate-fade-in" style={{animationDelay: '0.1s'}}>
         <Card className="glass-dark rounded-xl">
           <CardContent className="p-4 text-center">
             <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Total QR Codes</p>
@@ -125,19 +125,19 @@ export default function QRGeneratorPage() {
           <CardContent className="space-y-3">
             <div className="space-y-1.5">
               <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Name</Label>
-              <Input data-testid="single-name-input" value={singleName} onChange={(e) => setSingleName(e.target.value)} placeholder="Enter person name" className="bg-background border-white/10 rounded-sm" />
+              <Input data-testid="single-name-input" value={singleName} onChange={(e) => setSingleName(e.target.value)} placeholder="Enter person name" className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Type</Label>
               <Select value={singleType} onValueChange={setSingleType}>
-                <SelectTrigger data-testid="single-type-select" className="bg-background border-white/10 rounded-sm"><SelectValue /></SelectTrigger>
+                <SelectTrigger data-testid="single-type-select" className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="member">Member</SelectItem>
                   <SelectItem value="trainer">Trainer</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <Button data-testid="generate-single-btn" onClick={handleSingleCreate} className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase tracking-wider rounded-sm glow-primary">
+            <Button data-testid="generate-single-btn" onClick={handleSingleCreate} className="w-full bg-gradient-to-r from-primary to-cyan-400 text-white hover:opacity-90 font-bold uppercase tracking-wider rounded-xl crystal-glow">
               <Plus className="w-4 h-4 mr-2" />Generate QR Code
             </Button>
           </CardContent>
@@ -159,20 +159,20 @@ export default function QRGeneratorPage() {
                 onChange={(e) => setBulkNames(e.target.value)}
                 placeholder={"John Smith\nJane Doe\nMike Johnson"}
                 rows={5}
-                className="w-full px-3 py-2 bg-background border border-white/10 rounded-sm text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none"
+                className="w-full px-3 py-2 bg-background border border-white/10 rounded-xl text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none"
               />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Type</Label>
               <Select value={bulkType} onValueChange={setBulkType}>
-                <SelectTrigger data-testid="bulk-type-select" className="bg-background border-white/10 rounded-sm"><SelectValue /></SelectTrigger>
+                <SelectTrigger data-testid="bulk-type-select" className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="member">Member</SelectItem>
                   <SelectItem value="trainer">Trainer</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <Button data-testid="generate-bulk-btn" onClick={handleBulkCreate} className="w-full bg-success/10 text-success hover:bg-success/20 font-bold uppercase tracking-wider rounded-sm">
+            <Button data-testid="generate-bulk-btn" onClick={handleBulkCreate} className="w-full bg-success/10 text-success hover:bg-success/20 font-bold uppercase tracking-wider rounded-xl">
               <Users className="w-4 h-4 mr-2" />Generate All
             </Button>
           </CardContent>
@@ -182,7 +182,7 @@ export default function QRGeneratorPage() {
       {/* Search */}
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input data-testid="qr-search-input" placeholder="Search QR entries..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-card border-white/10 rounded-sm" />
+        <Input data-testid="qr-search-input" placeholder="Search QR entries..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40" />
       </div>
 
       {/* QR Cards Grid */}
@@ -190,7 +190,7 @@ export default function QRGeneratorPage() {
         {filtered.map((entry, i) => (
           <Card key={entry.id} data-testid={`qr-entry-${i}`} className="glass-dark rounded-xl hover:border-primary/30 transition-all">
             <CardContent className="p-4 flex flex-col items-center">
-              <div className="bg-white p-3 rounded-sm mb-3 cursor-pointer" onClick={() => { setSelectedEntry(entry); setQrDialog(true); }}>
+              <div className="bg-white p-3 rounded-xl mb-3 cursor-pointer" onClick={() => { setSelectedEntry(entry); setQrDialog(true); }}>
                 <QRCodeSVG value={entry.qr_code} size={120} />
               </div>
               <p className="font-heading text-sm font-bold uppercase text-center">{entry.name}</p>
@@ -220,12 +220,12 @@ export default function QRGeneratorPage() {
           <div className="space-y-4">
             <div className="space-y-1.5">
               <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Name</Label>
-              <Input data-testid="edit-qr-name" value={editForm.name} onChange={(e) => setEditForm({...editForm, name: e.target.value})} className="bg-background border-white/10 rounded-sm" />
+              <Input data-testid="edit-qr-name" value={editForm.name} onChange={(e) => setEditForm({...editForm, name: e.target.value})} className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Type</Label>
               <Select value={editForm.entry_type} onValueChange={(v) => setEditForm({...editForm, entry_type: v})}>
-                <SelectTrigger className="bg-background border-white/10 rounded-sm"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="member">Member</SelectItem>
                   <SelectItem value="trainer">Trainer</SelectItem>
@@ -233,8 +233,8 @@ export default function QRGeneratorPage() {
               </Select>
             </div>
             <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setEditDialog(false)} className="font-bold uppercase tracking-wider rounded-sm">Cancel</Button>
-              <Button data-testid="save-edit-qr" onClick={handleEdit} className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase tracking-wider rounded-sm">Save</Button>
+              <Button variant="secondary" onClick={() => setEditDialog(false)} className="font-bold uppercase tracking-wider rounded-xl">Cancel</Button>
+              <Button data-testid="save-edit-qr" onClick={handleEdit} className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase tracking-wider rounded-xl">Save</Button>
             </div>
           </div>
         </DialogContent>
@@ -248,7 +248,7 @@ export default function QRGeneratorPage() {
           </DialogHeader>
           {selectedEntry && (
             <div className="flex flex-col items-center space-y-4 py-4">
-              <div className="bg-white p-6 rounded-sm"><QRCodeSVG value={selectedEntry.qr_code} size={250} /></div>
+              <div className="bg-white p-6 rounded-xl"><QRCodeSVG value={selectedEntry.qr_code} size={250} /></div>
               <p className="font-heading text-xl font-bold uppercase">{selectedEntry.name}</p>
               <p className="text-sm font-mono text-primary">{selectedEntry.qr_code}</p>
               <Badge className={`text-xs uppercase tracking-wider font-bold border-0 ${selectedEntry.entry_type === "trainer" ? "bg-warning/10 text-warning" : "bg-primary/10 text-primary"}`}>{selectedEntry.entry_type}</Badge>

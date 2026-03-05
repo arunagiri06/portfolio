@@ -99,21 +99,21 @@ export default function PaymentsPage() {
 
   return (
     <div data-testid="payments-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 crystal-dark-bg min-h-screen">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-slide-up">
         <div>
           <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">Payments</h1>
           <p className="text-sm font-medium text-muted-foreground mt-1">{payments.length} transactions recorded</p>
         </div>
-        <Button data-testid="add-payment-btn" onClick={() => { setForm(emptyForm); setDialogOpen(true); }} className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase tracking-wider rounded-sm glow-primary">
+        <Button data-testid="add-payment-btn" onClick={() => { setForm(emptyForm); setDialogOpen(true); }} className="bg-gradient-to-r from-primary to-cyan-400 text-white hover:opacity-90 font-bold uppercase tracking-wider rounded-xl crystal-glow">
           <Plus className="w-4 h-4 mr-2" strokeWidth={2} />Record Payment
         </Button>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 animate-fade-in" style={{animationDelay: '0.1s'}}>
         <Card className="glass-dark rounded-xl">
           <CardContent className="p-5 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-sm bg-success/10 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center">
               <DollarSign className="w-5 h-5 text-success" strokeWidth={2} />
             </div>
             <div>
@@ -124,7 +124,7 @@ export default function PaymentsPage() {
         </Card>
         <Card className="glass-dark rounded-xl">
           <CardContent className="p-5 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-sm bg-primary/10 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
               <CreditCard className="w-5 h-5 text-primary" strokeWidth={2} />
             </div>
             <div>
@@ -135,7 +135,7 @@ export default function PaymentsPage() {
         </Card>
         <Card className="glass-dark rounded-xl">
           <CardContent className="p-5 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-sm bg-warning/10 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-warning/10 flex items-center justify-center">
               <DollarSign className="w-5 h-5 text-warning" strokeWidth={2} />
             </div>
             <div>
@@ -150,7 +150,7 @@ export default function PaymentsPage() {
 
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input data-testid="payment-search-input" placeholder="Search payments..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-card border-white/10 rounded-sm" />
+        <Input data-testid="payment-search-input" placeholder="Search payments..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40" />
       </div>
 
       <Card className="glass-dark rounded-xl overflow-hidden">
@@ -206,7 +206,7 @@ export default function PaymentsPage() {
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Member</Label>
                 <Select value={form.member_name} onValueChange={(v) => setForm({ ...form, member_name: v })}>
-                  <SelectTrigger data-testid="payment-member-select" className="bg-background border-white/10 rounded-sm"><SelectValue placeholder="Select member" /></SelectTrigger>
+                  <SelectTrigger data-testid="payment-member-select" className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40"><SelectValue placeholder="Select member" /></SelectTrigger>
                   <SelectContent>
                     {members.map((m) => (
                       <SelectItem key={m.id} value={m.name}>{m.name}</SelectItem>
@@ -220,7 +220,7 @@ export default function PaymentsPage() {
                   const plan = plans.find((p) => p.name === v);
                   setForm({ ...form, plan_name: v, amount: plan ? plan.price : form.amount });
                 }}>
-                  <SelectTrigger data-testid="payment-plan-select" className="bg-background border-white/10 rounded-sm"><SelectValue placeholder="Select plan" /></SelectTrigger>
+                  <SelectTrigger data-testid="payment-plan-select" className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40"><SelectValue placeholder="Select plan" /></SelectTrigger>
                   <SelectContent>
                     {plans.map((p) => (
                       <SelectItem key={p.id} value={p.name}>{p.name} - ₹{p.price}</SelectItem>
@@ -230,16 +230,16 @@ export default function PaymentsPage() {
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Amount (₹)</Label>
-                <Input data-testid="payment-amount-input" type="number" step="0.01" required value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="bg-background border-white/10 rounded-sm" />
+                <Input data-testid="payment-amount-input" type="number" step="0.01" required value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40" />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Date</Label>
-                <Input data-testid="payment-date-input" type="date" value={form.payment_date} onChange={(e) => setForm({ ...form, payment_date: e.target.value })} className="bg-background border-white/10 rounded-sm" />
+                <Input data-testid="payment-date-input" type="date" value={form.payment_date} onChange={(e) => setForm({ ...form, payment_date: e.target.value })} className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40" />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Method</Label>
                 <Select value={form.payment_method} onValueChange={(v) => setForm({ ...form, payment_method: v })}>
-                  <SelectTrigger data-testid="payment-method-select" className="bg-background border-white/10 rounded-sm"><SelectValue /></SelectTrigger>
+                  <SelectTrigger data-testid="payment-method-select" className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="cash">Cash</SelectItem>
                     <SelectItem value="card">Card</SelectItem>
@@ -251,7 +251,7 @@ export default function PaymentsPage() {
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Status</Label>
                 <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                  <SelectTrigger data-testid="payment-status-select" className="bg-background border-white/10 rounded-sm"><SelectValue /></SelectTrigger>
+                  <SelectTrigger data-testid="payment-status-select" className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="paid">Paid</SelectItem>
                     <SelectItem value="pending">Pending</SelectItem>
@@ -262,11 +262,11 @@ export default function PaymentsPage() {
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Notes</Label>
-              <Input data-testid="payment-notes-input" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="bg-background border-white/10 rounded-sm" />
+              <Input data-testid="payment-notes-input" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40" />
             </div>
             <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="secondary" onClick={() => setDialogOpen(false)} data-testid="payment-cancel-btn" className="font-bold uppercase tracking-wider rounded-sm">Cancel</Button>
-              <Button type="submit" data-testid="payment-submit-btn" className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase tracking-wider rounded-sm glow-primary">Record Payment</Button>
+              <Button type="button" variant="secondary" onClick={() => setDialogOpen(false)} data-testid="payment-cancel-btn" className="font-bold uppercase tracking-wider rounded-xl">Cancel</Button>
+              <Button type="submit" data-testid="payment-submit-btn" className="bg-gradient-to-r from-primary to-cyan-400 text-white hover:opacity-90 font-bold uppercase tracking-wider rounded-xl crystal-glow">Record Payment</Button>
             </div>
           </form>
         </DialogContent>

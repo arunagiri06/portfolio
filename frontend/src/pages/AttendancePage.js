@@ -44,8 +44,8 @@ const QRScannerComponent = ({ onScan, scanning, setScanning }) => {
   if (!scanning) return null;
   return (
     <div className="space-y-3">
-      <div id="qr-reader-att" className="w-full max-w-[350px] mx-auto rounded-sm overflow-hidden" />
-      <Button data-testid="stop-scan-btn" variant="secondary" onClick={() => setScanning(false)} className="w-full font-bold uppercase tracking-wider rounded-sm">Stop Scanner</Button>
+      <div id="qr-reader-att" className="w-full max-w-[350px] mx-auto rounded-xl overflow-hidden" />
+      <Button data-testid="stop-scan-btn" variant="secondary" onClick={() => setScanning(false)} className="w-full font-bold uppercase tracking-wider rounded-xl">Stop Scanner</Button>
     </div>
   );
 };
@@ -114,26 +114,26 @@ export default function AttendancePage() {
 
   return (
     <div data-testid="attendance-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 crystal-dark-bg min-h-screen">
-      <div>
+      <div className="animate-slide-up">
         <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">Attendance</h1>
         <p className="text-sm font-medium text-muted-foreground mt-1">QR code check-in/out for members and trainers</p>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2">
-        <Button data-testid="tab-member" onClick={() => setTab("member")} className={`font-bold uppercase tracking-wider rounded-sm ${tab === "member" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
+      <div className="flex gap-2 animate-fade-in" style={{animationDelay: '0.1s'}}>
+        <Button data-testid="tab-member" onClick={() => setTab("member")} className={`font-bold uppercase tracking-wider rounded-xl transition-all ${tab === "member" ? "bg-gradient-to-r from-primary to-cyan-400 text-white shadow-lg shadow-primary/20" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
           <Users className="w-4 h-4 mr-2" />Members
         </Button>
-        <Button data-testid="tab-trainer" onClick={() => setTab("trainer")} className={`font-bold uppercase tracking-wider rounded-sm ${tab === "trainer" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
+        <Button data-testid="tab-trainer" onClick={() => setTab("trainer")} className={`font-bold uppercase tracking-wider rounded-xl transition-all ${tab === "trainer" ? "bg-gradient-to-r from-primary to-cyan-400 text-white shadow-lg shadow-primary/20" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
           <Dumbbell className="w-4 h-4 mr-2" />Trainers
         </Button>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 animate-fade-in" style={{animationDelay: '0.15s'}}>
         <Card className="glass-dark rounded-xl">
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-sm bg-primary/10 flex items-center justify-center"><LogIn className="w-4 h-4 text-primary" /></div>
+            <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center"><LogIn className="w-4 h-4 text-primary" /></div>
             <div>
               <p className="text-[10px] font-bold tracking-[0.15em] uppercase text-muted-foreground">Member Check-ins</p>
               <p className="text-xl font-bold font-heading tracking-tighter">{stats.member_checkins || 0}</p>
@@ -142,7 +142,7 @@ export default function AttendancePage() {
         </Card>
         <Card className="glass-dark rounded-xl">
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-sm bg-success/10 flex items-center justify-center"><UserCheck className="w-4 h-4 text-success" /></div>
+            <div className="w-9 h-9 rounded-xl bg-success/10 flex items-center justify-center"><UserCheck className="w-4 h-4 text-success" /></div>
             <div>
               <p className="text-[10px] font-bold tracking-[0.15em] uppercase text-muted-foreground">Members In Gym</p>
               <p className="text-xl font-bold font-heading tracking-tighter text-success">{stats.members_in_gym || 0}</p>
@@ -151,7 +151,7 @@ export default function AttendancePage() {
         </Card>
         <Card className="glass-dark rounded-xl">
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-sm bg-warning/10 flex items-center justify-center"><Dumbbell className="w-4 h-4 text-warning" /></div>
+            <div className="w-9 h-9 rounded-xl bg-warning/10 flex items-center justify-center"><Dumbbell className="w-4 h-4 text-warning" /></div>
             <div>
               <p className="text-[10px] font-bold tracking-[0.15em] uppercase text-muted-foreground">Trainer Check-ins</p>
               <p className="text-xl font-bold font-heading tracking-tighter">{stats.trainer_checkins || 0}</p>
@@ -160,7 +160,7 @@ export default function AttendancePage() {
         </Card>
         <Card className="glass-dark rounded-xl">
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-sm bg-destructive/10 flex items-center justify-center"><Dumbbell className="w-4 h-4 text-destructive" /></div>
+            <div className="w-9 h-9 rounded-xl bg-destructive/10 flex items-center justify-center"><Dumbbell className="w-4 h-4 text-destructive" /></div>
             <div>
               <p className="text-[10px] font-bold tracking-[0.15em] uppercase text-muted-foreground">Trainers On Duty</p>
               <p className="text-xl font-bold font-heading tracking-tighter text-warning">{stats.trainers_in_gym || 0}</p>
@@ -179,14 +179,14 @@ export default function AttendancePage() {
           </CardHeader>
           <CardContent className="space-y-4">
             {!scanning && (
-              <Button data-testid="start-scan-btn" onClick={() => setScanning(true)} className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase tracking-wider rounded-sm glow-primary">
+              <Button data-testid="start-scan-btn" onClick={() => setScanning(true)} className="w-full bg-gradient-to-r from-primary to-cyan-400 text-white hover:opacity-90 font-bold uppercase tracking-wider rounded-xl crystal-glow">
                 <ScanLine className="w-4 h-4 mr-2" />Open Camera Scanner
               </Button>
             )}
             <QRScannerComponent onScan={handleCheckin} scanning={scanning} setScanning={setScanning} />
             <div className="flex gap-2">
-              <Input data-testid="manual-qr-input" placeholder="Enter QR code..." value={manualCode} onChange={(e) => setManualCode(e.target.value)} className="bg-background border-white/10 rounded-sm" />
-              <Button data-testid="manual-checkin-btn" onClick={() => { if (manualCode) { handleCheckin(manualCode); setManualCode(""); } }} className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase tracking-wider rounded-sm shrink-0">Check In</Button>
+              <Input data-testid="manual-qr-input" placeholder="Enter QR code..." value={manualCode} onChange={(e) => setManualCode(e.target.value)} className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40" />
+              <Button data-testid="manual-checkin-btn" onClick={() => { if (manualCode) { handleCheckin(manualCode); setManualCode(""); } }} className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase tracking-wider rounded-xl shrink-0">Check In</Button>
             </div>
           </CardContent>
         </Card>
@@ -200,9 +200,9 @@ export default function AttendancePage() {
           <CardContent>
             <div className="space-y-2 max-h-[300px] overflow-y-auto">
               {people.map((p, i) => (
-                <div key={p.id} data-testid={`person-checkin-${i}`} className="flex items-center justify-between py-2 px-3 border border-white/5 rounded-sm hover:border-primary/30 transition-colors">
+                <div key={p.id} data-testid={`person-checkin-${i}`} className="flex items-center justify-between py-2 px-3 border border-white/5 rounded-xl hover:border-primary/30 transition-colors">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-sm bg-primary/10 flex items-center justify-center text-primary font-heading font-bold text-sm">{p.name.charAt(0)}</div>
+                    <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-heading font-bold text-sm">{p.name.charAt(0)}</div>
                     <div>
                       <p className="text-sm font-medium">{p.name}</p>
                       <p className="text-[10px] text-muted-foreground font-mono">{p.qr_code || "N/A"}</p>
@@ -212,7 +212,7 @@ export default function AttendancePage() {
                     <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-primary" onClick={() => { setSelectedPerson(p); setQrDialogOpen(true); }}>
                       <QrCode className="w-3.5 h-3.5" />
                     </Button>
-                    <Button size="sm" className="h-7 bg-success/10 text-success hover:bg-success/20 font-bold uppercase tracking-wider rounded-sm text-[10px]" onClick={() => handleManualCheckin(p.id)}>Check In</Button>
+                    <Button size="sm" className="h-7 bg-success/10 text-success hover:bg-success/20 font-bold uppercase tracking-wider rounded-xl text-[10px]" onClick={() => handleManualCheckin(p.id)}>Check In</Button>
                   </div>
                 </div>
               ))}
@@ -225,11 +225,11 @@ export default function AttendancePage() {
       <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
         <div className="space-y-1.5">
           <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Date</Label>
-          <Input data-testid="attendance-date-filter" type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} className="bg-card border-white/10 rounded-sm w-[180px]" />
+          <Input data-testid="attendance-date-filter" type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40 w-[180px]" />
         </div>
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input data-testid="attendance-search" placeholder="Search..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-card border-white/10 rounded-sm" />
+          <Input data-testid="attendance-search" placeholder="Search..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40" />
         </div>
       </div>
 
@@ -260,7 +260,7 @@ export default function AttendancePage() {
                   </TableCell>
                   <TableCell className="text-right">
                     {!a.check_out && (
-                      <Button data-testid={`checkout-btn-${i}`} size="sm" className="h-7 bg-destructive/10 text-destructive hover:bg-destructive/20 font-bold uppercase tracking-wider rounded-sm text-[10px]" onClick={() => handleCheckout(a.id)}>
+                      <Button data-testid={`checkout-btn-${i}`} size="sm" className="h-7 bg-destructive/10 text-destructive hover:bg-destructive/20 font-bold uppercase tracking-wider rounded-xl text-[10px]" onClick={() => handleCheckout(a.id)}>
                         <LogOut className="w-3 h-3 mr-1" />Out
                       </Button>
                     )}
@@ -281,7 +281,7 @@ export default function AttendancePage() {
           </DialogHeader>
           {selectedPerson && (
             <div className="flex flex-col items-center space-y-4 py-4">
-              <div className="bg-white p-4 rounded-sm"><QRCodeSVG value={selectedPerson.qr_code || selectedPerson.id} size={200} /></div>
+              <div className="bg-white p-4 rounded-xl"><QRCodeSVG value={selectedPerson.qr_code || selectedPerson.id} size={200} /></div>
               <p className="font-heading text-lg font-bold uppercase">{selectedPerson.name}</p>
               <p className="text-sm font-mono text-primary">{selectedPerson.qr_code || "N/A"}</p>
             </div>

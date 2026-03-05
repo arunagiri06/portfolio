@@ -45,12 +45,12 @@ const BMRCalculator = () => {
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div className="space-y-1.5">
             <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Age</Label>
-            <Input data-testid="bmr-age-input" type="number" value={bmrForm.age} onChange={(e) => setBmrForm({ ...bmrForm, age: e.target.value })} className="bg-background border-white/10 rounded-sm" />
+            <Input data-testid="bmr-age-input" type="number" value={bmrForm.age} onChange={(e) => setBmrForm({ ...bmrForm, age: e.target.value })} className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40" />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Gender</Label>
             <Select value={bmrForm.gender} onValueChange={(v) => setBmrForm({ ...bmrForm, gender: v })}>
-              <SelectTrigger data-testid="bmr-gender-select" className="bg-background border-white/10 rounded-sm"><SelectValue /></SelectTrigger>
+              <SelectTrigger data-testid="bmr-gender-select" className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="male">Male</SelectItem>
                 <SelectItem value="female">Female</SelectItem>
@@ -59,16 +59,16 @@ const BMRCalculator = () => {
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Weight (kg)</Label>
-            <Input data-testid="bmr-weight-input" type="number" value={bmrForm.weight_kg} onChange={(e) => setBmrForm({ ...bmrForm, weight_kg: e.target.value })} className="bg-background border-white/10 rounded-sm" />
+            <Input data-testid="bmr-weight-input" type="number" value={bmrForm.weight_kg} onChange={(e) => setBmrForm({ ...bmrForm, weight_kg: e.target.value })} className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40" />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Height (cm)</Label>
-            <Input data-testid="bmr-height-input" type="number" value={bmrForm.height_cm} onChange={(e) => setBmrForm({ ...bmrForm, height_cm: e.target.value })} className="bg-background border-white/10 rounded-sm" />
+            <Input data-testid="bmr-height-input" type="number" value={bmrForm.height_cm} onChange={(e) => setBmrForm({ ...bmrForm, height_cm: e.target.value })} className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40" />
           </div>
           <div className="space-y-1.5 col-span-2">
             <Label className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Activity Level</Label>
             <Select value={bmrForm.activity_level} onValueChange={(v) => setBmrForm({ ...bmrForm, activity_level: v })}>
-              <SelectTrigger data-testid="bmr-activity-select" className="bg-background border-white/10 rounded-sm"><SelectValue /></SelectTrigger>
+              <SelectTrigger data-testid="bmr-activity-select" className="bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="sedentary">Sedentary (little/no exercise)</SelectItem>
                 <SelectItem value="light">Light (1-3 days/week)</SelectItem>
@@ -79,27 +79,27 @@ const BMRCalculator = () => {
             </Select>
           </div>
         </div>
-        <Button data-testid="calculate-bmr-btn" onClick={calculate} className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase tracking-wider rounded-sm glow-primary">
+        <Button data-testid="calculate-bmr-btn" onClick={calculate} className="w-full bg-gradient-to-r from-primary to-cyan-400 text-white hover:opacity-90 font-bold uppercase tracking-wider rounded-xl crystal-glow">
           Calculate
         </Button>
         {results && (
           <div className="grid grid-cols-2 gap-3 pt-2">
-            <div className="p-3 bg-secondary rounded-sm text-center">
+            <div className="p-3 bg-secondary rounded-xl text-center">
               <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">BMR</p>
               <p className="text-2xl font-bold font-heading tracking-tighter text-foreground">{results.bmr}</p>
               <p className="text-[10px] text-muted-foreground">cal/day</p>
             </div>
-            <div className="p-3 bg-secondary rounded-sm text-center">
+            <div className="p-3 bg-secondary rounded-xl text-center">
               <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">TDEE</p>
               <p className="text-2xl font-bold font-heading tracking-tighter text-primary">{results.tdee}</p>
               <p className="text-[10px] text-muted-foreground">cal/day</p>
             </div>
-            <div className="p-3 bg-success/10 rounded-sm text-center">
+            <div className="p-3 bg-success/10 rounded-xl text-center">
               <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Weight Loss</p>
               <p className="text-xl font-bold font-heading tracking-tighter text-success">{results.weight_loss}</p>
               <p className="text-[10px] text-muted-foreground">cal/day (-500)</p>
             </div>
-            <div className="p-3 bg-warning/10 rounded-sm text-center">
+            <div className="p-3 bg-warning/10 rounded-xl text-center">
               <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Weight Gain</p>
               <p className="text-xl font-bold font-heading tracking-tighter text-warning">{results.weight_gain}</p>
               <p className="text-[10px] text-muted-foreground">cal/day (+500)</p>
@@ -146,7 +146,7 @@ const PhotoAnalyzer = () => {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="border-2 border-dashed border-white/10 rounded-sm p-6 text-center hover:border-primary/30 transition-colors">
+        <div className="border-2 border-dashed border-white/10 rounded-xl p-6 text-center hover:border-primary/30 transition-colors">
           <input
             data-testid="food-photo-input"
             type="file"
@@ -157,7 +157,7 @@ const PhotoAnalyzer = () => {
           />
           <label htmlFor="food-photo" className="cursor-pointer space-y-2 block">
             {preview ? (
-              <img src={preview} alt="Food" className="w-full h-40 object-cover rounded-sm" />
+              <img src={preview} alt="Food" className="w-full h-40 object-cover rounded-xl" />
             ) : (
               <>
                 <Camera className="w-10 h-10 text-muted-foreground mx-auto" strokeWidth={1.5} />
@@ -180,7 +180,7 @@ const PhotoAnalyzer = () => {
               <span className="text-lg font-bold font-heading tracking-tighter text-warning">{results.total_calories} cal</span>
             </div>
             {results.items.map((item, i) => (
-              <div key={i} data-testid={`detected-food-${i}`} className="flex items-center justify-between py-2 px-3 bg-secondary/50 rounded-sm">
+              <div key={i} data-testid={`detected-food-${i}`} className="flex items-center justify-between py-2 px-3 bg-secondary/50 rounded-xl">
                 <div>
                   <p className="text-sm font-medium text-foreground">{item.name}</p>
                   <p className="text-[10px] text-muted-foreground">
@@ -257,11 +257,11 @@ const FoodDatabase = () => {
         <CardContent className="space-y-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input data-testid="food-search-input" placeholder="Search foods..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-background border-white/10 rounded-sm" />
+            <Input data-testid="food-search-input" placeholder="Search foods..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40" />
           </div>
           <div className="max-h-[300px] overflow-y-auto space-y-1">
             {filtered.map((f, i) => (
-              <div key={i} data-testid={`food-item-${i}`} className="flex items-center justify-between py-2 px-3 border border-white/5 rounded-sm hover:border-primary/30 transition-colors duration-200">
+              <div key={i} data-testid={`food-item-${i}`} className="flex items-center justify-between py-2 px-3 border border-white/5 rounded-xl hover:border-primary/30 transition-colors duration-200">
                 <div>
                   <p className="text-sm font-medium text-foreground">{f.name}</p>
                   <p className="text-[10px] text-muted-foreground">
@@ -270,7 +270,7 @@ const FoodDatabase = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-bold text-warning">{f.calories} cal</span>
-                  <Button data-testid={`add-food-${i}`} size="sm" className="h-7 bg-primary/10 text-primary hover:bg-primary/20 font-bold rounded-sm text-[10px]" onClick={() => addToCart(f)}>
+                  <Button data-testid={`add-food-${i}`} size="sm" className="h-7 bg-primary/10 text-primary hover:bg-primary/20 font-bold rounded-xl text-[10px]" onClick={() => addToCart(f)}>
                     <Plus className="w-3 h-3" />
                   </Button>
                 </div>
@@ -293,7 +293,7 @@ const FoodDatabase = () => {
         </CardHeader>
         <CardContent className="space-y-2">
           {cart.map((item, i) => (
-            <div key={i} data-testid={`cart-item-${i}`} className="flex items-center justify-between py-1.5 px-3 bg-secondary/50 rounded-sm">
+            <div key={i} data-testid={`cart-item-${i}`} className="flex items-center justify-between py-1.5 px-3 bg-secondary/50 rounded-xl">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium">{item.name}</span>
                 <Input
@@ -305,7 +305,7 @@ const FoodDatabase = () => {
                     newCart[i].qty = Math.max(1, Number(e.target.value));
                     setCart(newCart);
                   }}
-                  className="w-14 h-7 text-xs bg-background border-white/10 rounded-sm text-center"
+                  className="w-14 h-7 text-xs bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40 text-center"
                 />
               </div>
               <div className="flex items-center gap-2">
@@ -318,7 +318,7 @@ const FoodDatabase = () => {
           ))}
           {cart.length === 0 && <p className="text-sm text-muted-foreground text-center py-4">Add foods from above to track</p>}
           {cart.length > 0 && (
-            <Button data-testid="save-calorie-log-btn" onClick={saveLog} className="w-full mt-2 bg-success/10 text-success hover:bg-success/20 font-bold uppercase tracking-wider rounded-sm">
+            <Button data-testid="save-calorie-log-btn" onClick={saveLog} className="w-full mt-2 bg-success/10 text-success hover:bg-success/20 font-bold uppercase tracking-wider rounded-xl">
               Save Daily Log
             </Button>
           )}
@@ -354,7 +354,7 @@ export default function CaloriePage() {
 
   return (
     <div data-testid="calorie-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 crystal-dark-bg min-h-screen">
-      <div>
+      <div className="animate-slide-up">
         <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">
           Calorie Calculator
         </h1>

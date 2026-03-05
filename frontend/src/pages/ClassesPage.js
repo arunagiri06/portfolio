@@ -119,25 +119,25 @@ export default function ClassesPage() {
 
   return (
     <div data-testid="classes-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 crystal-dark-bg min-h-screen">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-slide-up">
         <div>
           <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">Classes</h1>
           <p className="text-sm font-medium text-muted-foreground mt-1">{classes.length} scheduled classes</p>
         </div>
-        <Button data-testid="add-class-btn" onClick={() => { setEditing(null); setForm(emptyForm); setDialogOpen(true); }} className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase tracking-wider rounded-sm glow-primary">
+        <Button data-testid="add-class-btn" onClick={() => { setEditing(null); setForm(emptyForm); setDialogOpen(true); }} className="bg-gradient-to-r from-primary to-cyan-400 text-white hover:opacity-90 font-bold uppercase tracking-wider rounded-xl crystal-glow">
           <Plus className="w-4 h-4 mr-2" strokeWidth={2} />Add Class
         </Button>
       </div>
 
-      <div className="relative max-w-sm">
+      <div className="relative max-w-sm animate-fade-in" style={{animationDelay: '0.1s'}}>
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input data-testid="class-search-input" placeholder="Search classes..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-card border-white/10 rounded-sm" />
+        <Input data-testid="class-search-input" placeholder="Search classes..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40" />
       </div>
 
       {/* Class Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filtered.map((c, i) => (
-          <Card key={c.id} data-testid={`class-card-${i}`} className="glass-dark rounded-xl hover:border-primary/30 transition-all duration-300">
+          <Card key={c.id} data-testid={`class-card-${i}`} className="glass-dark rounded-xl hover:border-primary/30 transition-all duration-300 animate-slide-up" style={{animationDelay: `${0.05 * i}s`}}>
             <CardContent className="p-5">
               <div className="flex items-start justify-between mb-3">
                 <div>
@@ -252,7 +252,7 @@ export default function ClassesPage() {
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="secondary" onClick={() => setDialogOpen(false)} data-testid="class-cancel-btn" className="font-bold uppercase tracking-wider rounded-sm">Cancel</Button>
-              <Button type="submit" data-testid="class-submit-btn" className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase tracking-wider rounded-sm glow-primary">{editing ? "Update" : "Add"} Class</Button>
+              <Button type="submit" data-testid="class-submit-btn" className="bg-gradient-to-r from-primary to-cyan-400 text-white hover:opacity-90 font-bold uppercase tracking-wider rounded-xl crystal-glow">{editing ? "Update" : "Add"} Class</Button>
             </div>
           </form>
         </DialogContent>
