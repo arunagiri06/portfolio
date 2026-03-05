@@ -32,10 +32,15 @@ Gym management app with admin auth, QR-based attendance, calorie calculator with
 - **Invalid QR**: "Invalid QR Code - not registered in the system"
 - **Security**: Only system-generated QR codes accepted, external QR rejected
 
-## Testing Results (Latest - Iteration 10)
-- Backend: 100% (12/12)
-- Frontend: 100%
-- E2E QR flow: Verified
+## QR Download Feature (Feb 2026)
+- **User QR Page** (/user/qr-code): Save Image (PNG for gallery) + Save PDF (document)
+- **Admin QR Generator** (/admin/qr-generator): Download icons on each card + dialog download buttons
+- Utility: /frontend/src/utils/qrDownload.js — styled card with branding, Canvas API + jsPDF
+
+## Testing Results (Latest - Iteration 11)
+- Backend: 100% (6/6)
+- Frontend: 100% (22 total tests)
+- QR Download: Verified (PNG + PDF on both pages)
 - Bug Fix Verified: Scanner crash (JS error) + Invalid QR rejection — both FIXED (Feb 2026)
 
 ## Credentials
