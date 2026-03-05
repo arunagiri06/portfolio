@@ -35,11 +35,20 @@ Gym management app with admin auth (Arun/arun@1234), QR attendance, calorie calc
 - Public Calorie Calculator page
 - Feedback reporting endpoints
 
-## Testing Results (Latest - Iteration 4)
+### Phase 5: Crystal Glass-Morphism UI Redesign (Feb 2026)
+- **Dark Crystal Theme** for all admin pages: glass-morphism cards, cyan accent glow, floating crystal orbs, frosted sidebar
+- **White Crystal Theme** for all public pages: light frosted glass cards, sky-blue accents, clean bright design
+- **Enhanced Dashboard**: All-in-one view with 6 stat cards, attendance quick view (4 cards), plan distribution chart, membership pie chart, recent members, recent payments, recent feedback
+- **Login Page**: Crystal glass card with floating orbs background
+- **Sidebar**: Glass-morphism with active nav indicator, admin profile, notification badge
+- Barlow Condensed heading font + Manrope body font
+- Custom scrollbar, shimmer animations, hover micro-interactions
+- Consistent rounded-xl borders across all components
+
+## Testing Results (Latest - Iteration 5)
 - Backend: 100%
 - Frontend: 100%
-- Integration: 100%
-- All 25 API endpoints passing
+- Bug fixed: MembersPage type conversion for height_cm/weight_kg
 
 ## Credentials
 - Admin Username: Arun
