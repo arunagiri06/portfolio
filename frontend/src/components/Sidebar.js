@@ -18,6 +18,7 @@ import {
   Bell,
   LogOut,
   User,
+  QrCode,
 } from "lucide-react";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -34,6 +35,7 @@ const navItems = [
   { to: "/calories", icon: Flame, label: "Calories" },
   { to: "/reports", icon: BarChart3, label: "Reports" },
   { to: "/feedback", icon: MessageSquare, label: "Feedback" },
+  { to: "/qr-generator", icon: QrCode, label: "QR Generator" },
 ];
 
 export const Sidebar = () => {

@@ -16,6 +16,9 @@ import CaloriePage from "@/pages/CaloriePage";
 import ReportsPage from "@/pages/ReportsPage";
 import FeedbackPage from "@/pages/FeedbackPage";
 import MemberFeedbackPage from "@/pages/MemberFeedbackPage";
+import QRGeneratorPage from "@/pages/QRGeneratorPage";
+import PublicPortalPage from "@/pages/PublicPortalPage";
+import PublicCaloriePage from "@/pages/PublicCaloriePage";
 
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -41,6 +44,7 @@ const AdminLayout = () => {
           <Route path="/calories" element={<CaloriePage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/feedback" element={<FeedbackPage />} />
+          <Route path="/qr-generator" element={<QRGeneratorPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
@@ -54,6 +58,8 @@ function AppRoutes() {
     <Routes>
       <Route path="/login" element={isAuthenticated ? <Navigate to="/" replace /> : <LoginPage />} />
       <Route path="/member-feedback" element={<MemberFeedbackPage />} />
+      <Route path="/portal" element={<PublicPortalPage />} />
+      <Route path="/public-calories" element={<PublicCaloriePage />} />
       <Route path="/*" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>} />
     </Routes>
   );

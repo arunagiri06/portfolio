@@ -78,6 +78,7 @@ class TrainerCreate(BaseModel):
 class Trainer(TrainerCreate):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    qr_code: str = Field(default_factory=lambda: "TR" + str(uuid.uuid4())[:6].upper())
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class ClassCreate(BaseModel):
@@ -126,6 +127,7 @@ class AttendanceCreate(BaseModel):
     member_id: str = ""
     member_name: str = ""
     qr_code: str = ""
+    attendance_type: str = "member"
 
 class Attendance(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -133,6 +135,7 @@ class Attendance(BaseModel):
     member_id: str = ""
     member_name: str = ""
     qr_code: str = ""
+    attendance_type: str = "member"
     check_in: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     check_out: str = ""
     date: str = Field(default_factory=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%d"))
@@ -195,6 +198,21 @@ class Notification(BaseModel):
 
 class PhotoAnalyzeRequest(BaseModel):
     image_base64: str
+
+class QREntryCreate(BaseModel):
+    name: str
+    entry_type: str = "member"
+
+class QREntry(QREntryCreate):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    qr_code: str = Field(default_factory=lambda: str(uuid.uuid4())[:8].upper())
+    status: str = "active"
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class BulkQRRequest(BaseModel):
+    names: str
+    entry_type: str = "member"
 
 # ── Auth ──
 
@@ -388,18 +406,30 @@ async def delete_payment(payment_id: str, authorization: str = Header(None)):
 @api_router.post("/attendance/checkin")
 async def checkin_by_qr(data: AttendanceCreate, authorization: str = Header(None)):
     await get_current_admin(authorization)
-    member = None
+    person = None
+    att_type = data.attendance_type or "member"
     if data.qr_code:
-        member = await db.members.find_one({"qr_code": data.qr_code}, {"_id": 0})
+        if att_type == "trainer":
+            person = await db.trainers.find_one({"$or": [{"qr_code": data.qr_code}, {"id": data.qr_code}]}, {"_id": 0})
+        else:
+            person = await db.members.find_one({"qr_code": data.qr_code}, {"_id": 0})
+        if not person:
+            qr_entry = await db.qr_registry.find_one({"qr_code": data.qr_code, "status": "active"}, {"_id": 0})
+            if qr_entry:
+                person = {"id": qr_entry["id"], "name": qr_entry["name"], "qr_code": qr_entry["qr_code"]}
+                att_type = qr_entry.get("entry_type", att_type)
     elif data.member_id:
-        member = await db.members.find_one({"id": data.member_id}, {"_id": 0})
-    if not member:
-        raise HTTPException(status_code=404, detail="Member not found")
+        if att_type == "trainer":
+            person = await db.trainers.find_one({"id": data.member_id}, {"_id": 0})
+        else:
+            person = await db.members.find_one({"id": data.member_id}, {"_id": 0})
+    if not person:
+        raise HTTPException(status_code=404, detail="Person not found")
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    existing = await db.attendance.find_one({"member_id": member["id"], "date": today, "check_out": ""}, {"_id": 0})
+    existing = await db.attendance.find_one({"member_id": person.get("id", ""), "date": today, "check_out": "", "attendance_type": att_type}, {"_id": 0})
     if existing:
         raise HTTPException(status_code=400, detail="Already checked in today. Check out first.")
-    att = Attendance(member_id=member["id"], member_name=member["name"], qr_code=member.get("qr_code", ""))
+    att = Attendance(member_id=person.get("id", ""), member_name=person["name"], qr_code=person.get("qr_code", ""), attendance_type=att_type)
     doc = att.model_dump()
     await db.attendance.insert_one(doc)
     doc.pop("_id", None)
@@ -420,10 +450,12 @@ async def checkout(attendance_id: str, authorization: str = Header(None)):
     return result
 
 @api_router.get("/attendance")
-async def get_attendance(date: str = ""):
+async def get_attendance(date: str = "", attendance_type: str = ""):
     query = {}
     if date:
         query["date"] = date
+    if attendance_type:
+        query["attendance_type"] = attendance_type
     items = await db.attendance.find(query, {"_id": 0}).sort("check_in", -1).to_list(1000)
     return items
 
@@ -435,9 +467,11 @@ async def get_member_attendance(member_id: str):
 @api_router.get("/attendance/today/count")
 async def get_today_attendance_count():
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    count = await db.attendance.count_documents({"date": today})
-    checked_in = await db.attendance.count_documents({"date": today, "check_out": ""})
-    return {"date": today, "total_checkins": count, "currently_in_gym": checked_in}
+    member_count = await db.attendance.count_documents({"date": today, "attendance_type": "member"})
+    trainer_count = await db.attendance.count_documents({"date": today, "attendance_type": "trainer"})
+    members_in = await db.attendance.count_documents({"date": today, "check_out": "", "attendance_type": "member"})
+    trainers_in = await db.attendance.count_documents({"date": today, "check_out": "", "attendance_type": "trainer"})
+    return {"date": today, "member_checkins": member_count, "trainer_checkins": trainer_count, "members_in_gym": members_in, "trainers_in_gym": trainers_in}
 
 # ── Workouts CRUD ──
 
@@ -697,6 +731,98 @@ async def analyze_food_photo(data: PhotoAnalyzeRequest, authorization: str = Hea
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
 
+# ── QR Code Generator ──
+
+@api_router.get("/qr-registry")
+async def get_qr_registry(authorization: str = Header(None)):
+    await get_current_admin(authorization)
+    items = await db.qr_registry.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return items
+
+@api_router.post("/qr-registry")
+async def create_qr_entry(data: QREntryCreate, authorization: str = Header(None)):
+    await get_current_admin(authorization)
+    obj = QREntry(**data.model_dump())
+    doc = obj.model_dump()
+    await db.qr_registry.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+@api_router.post("/qr-registry/bulk")
+async def bulk_create_qr(data: BulkQRRequest, authorization: str = Header(None)):
+    await get_current_admin(authorization)
+    names = [n.strip() for n in data.names.split("\n") if n.strip()]
+    created = []
+    for name in names:
+        obj = QREntry(name=name, entry_type=data.entry_type)
+        doc = obj.model_dump()
+        await db.qr_registry.insert_one(doc)
+        doc.pop("_id", None)
+        created.append(doc)
+    return {"created": len(created), "entries": created}
+
+@api_router.put("/qr-registry/{entry_id}")
+async def update_qr_entry(entry_id: str, data: QREntryCreate, authorization: str = Header(None)):
+    await get_current_admin(authorization)
+    result = await db.qr_registry.find_one_and_update(
+        {"id": entry_id}, {"$set": data.model_dump()}, return_document=True
+    )
+    if not result:
+        raise HTTPException(status_code=404, detail="QR entry not found")
+    result.pop("_id", None)
+    return result
+
+@api_router.delete("/qr-registry/{entry_id}")
+async def delete_qr_entry(entry_id: str, authorization: str = Header(None)):
+    await get_current_admin(authorization)
+    result = await db.qr_registry.delete_one({"id": entry_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="QR entry not found")
+    return {"message": "QR entry deleted"}
+
+# ── Feedback Reporting ──
+
+@api_router.get("/reports/feedback")
+async def get_feedback_report(authorization: str = Header(None)):
+    await get_current_admin(authorization)
+    feedback = await db.feedback.find({}, {"_id": 0}).to_list(10000)
+    total = len(feedback)
+    avg_rating = round(sum(f.get("rating", 0) for f in feedback) / total, 1) if total else 0
+    by_category = {}
+    by_status = {}
+    by_rating = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
+    for f in feedback:
+        cat = f.get("category", "general")
+        by_category[cat] = by_category.get(cat, 0) + 1
+        st = f.get("status", "new")
+        by_status[st] = by_status.get(st, 0) + 1
+        r = f.get("rating", 5)
+        by_rating[r] = by_rating.get(r, 0) + 1
+    return {
+        "total": total,
+        "avg_rating": avg_rating,
+        "by_category": [{"name": k, "count": v} for k, v in by_category.items()],
+        "by_status": [{"name": k, "count": v} for k, v in by_status.items()],
+        "by_rating": [{"rating": k, "count": v} for k, v in by_rating.items()],
+    }
+
+# ── Public Portal Endpoints ──
+
+@api_router.get("/public/workouts")
+async def get_public_workouts():
+    items = await db.workouts.find({}, {"_id": 0}).to_list(100)
+    return items
+
+@api_router.get("/public/classes")
+async def get_public_classes():
+    items = await db.classes.find({}, {"_id": 0}).to_list(100)
+    return items
+
+@api_router.get("/public/plans")
+async def get_public_plans():
+    items = await db.plans.find({}, {"_id": 0}).to_list(100)
+    return items
+
 # ── Dashboard Stats ──
 
 @api_router.get("/dashboard/stats")
@@ -758,10 +884,10 @@ async def seed_data():
     await db.plans.insert_many(plans_data)
 
     trainers_data = [
-        {"id": str(uuid.uuid4()), "name": "Marcus Steel", "email": "marcus@ironforge.com", "phone": "555-0101", "specialization": "Strength Training", "experience_years": 8, "salary": 4500, "status": "active", "bio": "NSCA certified strength coach", "created_at": datetime.now(timezone.utc).isoformat()},
-        {"id": str(uuid.uuid4()), "name": "Sarah Chen", "email": "sarah@ironforge.com", "phone": "555-0102", "specialization": "HIIT & Cardio", "experience_years": 5, "salary": 4000, "status": "active", "bio": "ACE certified group fitness instructor", "created_at": datetime.now(timezone.utc).isoformat()},
-        {"id": str(uuid.uuid4()), "name": "Jake Morrison", "email": "jake@ironforge.com", "phone": "555-0103", "specialization": "CrossFit", "experience_years": 6, "salary": 4200, "status": "active", "bio": "CrossFit Level 3 trainer", "created_at": datetime.now(timezone.utc).isoformat()},
-        {"id": str(uuid.uuid4()), "name": "Lisa Park", "email": "lisa@ironforge.com", "phone": "555-0104", "specialization": "Yoga & Flexibility", "experience_years": 10, "salary": 3800, "status": "active", "bio": "RYT-500 yoga teacher", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": str(uuid.uuid4()), "name": "Marcus Steel", "email": "marcus@ironforge.com", "phone": "555-0101", "specialization": "Strength Training", "experience_years": 8, "salary": 4500, "status": "active", "bio": "NSCA certified strength coach", "qr_code": "TR001MST", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": str(uuid.uuid4()), "name": "Sarah Chen", "email": "sarah@ironforge.com", "phone": "555-0102", "specialization": "HIIT & Cardio", "experience_years": 5, "salary": 4000, "status": "active", "bio": "ACE certified group fitness instructor", "qr_code": "TR002SCH", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": str(uuid.uuid4()), "name": "Jake Morrison", "email": "jake@ironforge.com", "phone": "555-0103", "specialization": "CrossFit", "experience_years": 6, "salary": 4200, "status": "active", "bio": "CrossFit Level 3 trainer", "qr_code": "TR003JMO", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": str(uuid.uuid4()), "name": "Lisa Park", "email": "lisa@ironforge.com", "phone": "555-0104", "specialization": "Yoga & Flexibility", "experience_years": 10, "salary": 3800, "status": "active", "bio": "RYT-500 yoga teacher", "qr_code": "TR004LPA", "created_at": datetime.now(timezone.utc).isoformat()},
     ]
     await db.trainers.insert_many(trainers_data)
 
