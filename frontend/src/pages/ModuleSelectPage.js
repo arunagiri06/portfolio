@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Zap, Shield, User, ArrowRight, Dumbbell, BarChart3, Users, Flame, Target, MessageSquare, CalendarDays, ScanLine, QrCode } from "lucide-react";
+import { Zap, Shield, User, ArrowRight, Dumbbell, BarChart3, Users, Flame, Target, MessageSquare, CalendarDays, ScanLine } from "lucide-react";
 
 const GYM_BG = "https://images.unsplash.com/photo-1770513649465-2c60c8039806?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzN8MHwxfHNlYXJjaHwyfHxwZXJzb24lMjB3ZWlnaHRsaWZ0aW5nJTIwZ3ltJTIwZGFya3xlbnwwfHx8fDE3NzI3MzYzMTJ8MA&ixlib=rb-4.1.0&q=85";
 
@@ -116,13 +116,12 @@ export default function ModuleSelectPage() {
                 <p className="text-sm text-white/50 mb-6">
                   Workouts, calorie tools, QR codes, and feedback
                 </p>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {[
                     { icon: Target, label: "Workouts" },
                     { icon: CalendarDays, label: "Classes" },
                     { icon: Flame, label: "Calories" },
                     { icon: MessageSquare, label: "Feedback" },
-                    { icon: QrCode, label: "QR Code" },
                   ].map((item, i) => (
                     <div key={i} className="flex items-center gap-1.5 text-[10px] text-white/40 group-hover:text-white/60 transition-colors">
                       <item.icon className="w-3 h-3 text-emerald-400/50" />

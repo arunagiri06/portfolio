@@ -7,7 +7,6 @@ import {
   CalendarDays,
   ArrowLeft,
   User,
-  QrCode,
 } from "lucide-react";
 
 const navItems = [
@@ -15,7 +14,6 @@ const navItems = [
   { to: "/user/classes", icon: CalendarDays, label: "Classes" },
   { to: "/user/calories", icon: Flame, label: "Calories" },
   { to: "/user/feedback", icon: MessageSquare, label: "Feedback" },
-  { to: "/user/qr-code", icon: QrCode, label: "QR Code" },
 ];
 
 export const UserSidebar = () => {
