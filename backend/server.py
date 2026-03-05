@@ -949,6 +949,61 @@ async def get_public_gym_info():
         "total_workouts": total_workouts,
     }
 
+# ── Public Food Scanner (no auth) ──
+
+@api_router.post("/public/analyze-food")
+async def public_analyze_food(data: PhotoAnalyzeRequest):
+    try:
+        from emergentintegrations.llm.chat import LlmChat, UserMessage, ImageContent
+        llm_key = os.environ.get("EMERGENT_LLM_KEY")
+        if not llm_key:
+            raise HTTPException(status_code=500, detail="AI service not configured")
+        chat = LlmChat(
+            api_key=llm_key,
+            session_id=str(uuid.uuid4()),
+            system_message="You are a nutrition expert. Analyze the food image and estimate calories. Always respond with valid JSON only, no markdown. Format: {\"items\": [{\"name\": \"food name\", \"calories\": number, \"protein\": number, \"carbs\": number, \"fat\": number, \"serving\": \"description\"}], \"total_calories\": number}"
+        ).with_model("openai", "gpt-4o")
+        image_content = ImageContent(image_base64=data.image_base64)
+        user_message = UserMessage(
+            text="Identify all food items in this image. For each item, estimate calories, protein(g), carbs(g), fat(g), serving size. Return valid JSON only.",
+            file_contents=[image_content]
+        )
+        response = await chat.send_message(user_message)
+        import json
+        try:
+            cleaned = response.strip()
+            if cleaned.startswith("```"):
+                cleaned = cleaned.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+            return json.loads(cleaned)
+        except json.JSONDecodeError:
+            return {"items": [], "total_calories": 0, "raw_response": response}
+    except ImportError:
+        raise HTTPException(status_code=500, detail="AI analysis library not available")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
+
+# ── Public QR Generator (no auth) ──
+
+class PublicQRRequest(BaseModel):
+    name: str
+
+@api_router.post("/public/generate-qr")
+async def public_generate_qr(data: PublicQRRequest):
+    qr_id = str(uuid.uuid4())[:8].upper()
+    qr_data = f"IRONFORGE-MEMBER-{qr_id}"
+    entry = {
+        "id": str(uuid.uuid4()),
+        "name": data.name,
+        "qr_code": qr_data,
+        "qr_id": qr_id,
+        "entry_type": "member",
+        "status": "active",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.qr_registry.insert_one(entry)
+    entry.pop("_id", None)
+    return entry
+
 # ── Dashboard Stats ──
 
 @api_router.get("/dashboard/stats")
