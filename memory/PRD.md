@@ -32,10 +32,11 @@ Gym management app with admin auth, QR-based attendance, calorie calculator with
 - **Invalid QR**: "Invalid QR Code - not registered in the system"
 - **Security**: Only system-generated QR codes accepted, external QR rejected
 
-## Testing Results (Latest - Iteration 9)
-- Backend: 100% (14/14)
+## Testing Results (Latest - Iteration 10)
+- Backend: 100% (12/12)
 - Frontend: 100%
 - E2E QR flow: Verified
+- Bug Fix Verified: Scanner crash (JS error) + Invalid QR rejection — both FIXED (Feb 2026)
 
 ## Credentials
 - Admin: Arun / arun@1234
