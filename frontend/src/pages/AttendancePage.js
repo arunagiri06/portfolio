@@ -83,10 +83,17 @@ export default function AttendancePage() {
 
   const handleCheckin = async (qrCode) => {
     try {
-      await axios.post(`${API}/attendance/checkin`, { qr_code: qrCode, attendance_type: tab });
-      toast.success(`${tab === "trainer" ? "Trainer" : "Member"} checked in!`);
+      const res = await axios.post(`${API}/attendance/checkin`, { qr_code: qrCode, attendance_type: tab });
+      toast.success(`Attendance Marked Successfully! ${res.data.member_name} checked in.`);
       fetchData();
-    } catch (err) { toast.error(err.response?.data?.detail || "Check-in failed"); }
+    } catch (err) {
+      const msg = err.response?.data?.detail || "Check-in failed";
+      if (msg.includes("Invalid QR")) {
+        toast.error("Invalid QR Code - Only system-generated QR codes are accepted");
+      } else {
+        toast.error(msg);
+      }
+    }
   };
 
   const handleManualCheckin = async (personId) => {

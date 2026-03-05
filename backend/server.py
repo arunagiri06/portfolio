@@ -537,7 +537,7 @@ async def checkin_by_qr(data: AttendanceCreate, authorization: str = Header(None
         else:
             person = await db.members.find_one({"id": data.member_id}, {"_id": 0})
     if not person:
-        raise HTTPException(status_code=404, detail="Person not found")
+        raise HTTPException(status_code=404, detail="Invalid QR Code - This QR code is not registered in the system")
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     existing = await db.attendance.find_one({"member_id": person.get("id", ""), "date": today, "check_out": "", "attendance_type": att_type}, {"_id": 0})
     if existing:

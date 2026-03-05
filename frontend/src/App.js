@@ -26,6 +26,7 @@ import UserWorkoutsPage from "@/pages/UserWorkoutsPage";
 import UserClassesPage from "@/pages/UserClassesPage";
 import UserCaloriePage from "@/pages/UserCaloriePage";
 import UserFeedbackPage from "@/pages/UserFeedbackPage";
+import UserQRPage from "@/pages/UserQRPage";
 
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -70,6 +71,7 @@ const UserLayout = () => {
           <Route path="classes" element={<UserClassesPage />} />
           <Route path="calories" element={<UserCaloriePage />} />
           <Route path="feedback" element={<UserFeedbackPage />} />
+          <Route path="qr-code" element={<UserQRPage />} />
           <Route path="*" element={<Navigate to="/user/workouts" replace />} />
         </Routes>
       </main>
