@@ -4,9 +4,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { QrCode, Download, CheckCircle, Loader2 } from "lucide-react";
+import { QrCode, Download, CheckCircle, Loader2, FileText, Image } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import { toast } from "sonner";
+import { downloadQRAsPNG, downloadQRAsPDF } from "../utils/qrDownload";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -30,15 +31,16 @@ export default function UserQRPage() {
     }
   };
 
-  const downloadQR = () => {
-    const canvas = document.querySelector("#member-qr-canvas canvas");
-    if (!canvas) return;
-    const url = canvas.toDataURL("image/png");
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `IronForge-QR-${qrData.name.replace(/\s+/g, "-")}.png`;
-    a.click();
-    toast.success("QR Code downloaded!");
+  const handleDownloadPNG = () => {
+    const ok = downloadQRAsPNG("member-qr-canvas", qrData.name, qrData.qr_code);
+    if (ok) toast.success("QR image saved! Check your downloads/gallery.");
+    else toast.error("Download failed. Try again.");
+  };
+
+  const handleDownloadPDF = () => {
+    const ok = downloadQRAsPDF("member-qr-canvas", qrData.name, qrData.qr_code);
+    if (ok) toast.success("PDF document saved!");
+    else toast.error("PDF generation failed. Try again.");
   };
 
   return (
@@ -87,7 +89,8 @@ export default function UserQRPage() {
                 <p>1. Enter your full name above</p>
                 <p>2. Click "Generate QR Code"</p>
                 <p>3. Your unique QR code will appear</p>
-                <p>4. Download and show it at the gym entrance</p>
+                <p>4. Download as Image (for gallery) or PDF (for documents)</p>
+                <p>5. Show it at the gym entrance for check-in</p>
               </div>
             </div>
           </CardContent>
@@ -122,15 +125,30 @@ export default function UserQRPage() {
                   <p className="text-xs text-muted-foreground font-mono">{qrData.qr_code}</p>
                   <p className="text-[10px] text-muted-foreground">ID: {qrData.qr_id}</p>
                 </div>
-                <Button
-                  data-testid="qr-download-btn"
-                  onClick={downloadQR}
-                  variant="outline"
-                  className="font-bold uppercase tracking-wider rounded-xl border-emerald-400/30 text-emerald-400 hover:bg-emerald-400/10"
-                >
-                  <Download className="w-4 h-4 mr-2" />
-                  Download QR Code
-                </Button>
+
+                {/* Download Buttons */}
+                <div className="flex flex-col sm:flex-row gap-2 w-full max-w-xs mx-auto pt-2">
+                  <Button
+                    data-testid="qr-download-png-btn"
+                    onClick={handleDownloadPNG}
+                    className="flex-1 bg-gradient-to-r from-emerald-400 to-teal-400 text-white hover:opacity-90 font-bold uppercase tracking-wider rounded-xl text-xs"
+                  >
+                    <Image className="w-4 h-4 mr-1.5" />
+                    Save Image
+                  </Button>
+                  <Button
+                    data-testid="qr-download-pdf-btn"
+                    onClick={handleDownloadPDF}
+                    variant="outline"
+                    className="flex-1 font-bold uppercase tracking-wider rounded-xl border-emerald-400/30 text-emerald-400 hover:bg-emerald-400/10 text-xs"
+                  >
+                    <FileText className="w-4 h-4 mr-1.5" />
+                    Save PDF
+                  </Button>
+                </div>
+                <p className="text-[10px] text-muted-foreground/50 pt-1">
+                  Image saves to gallery/photos. PDF saves as a printable document.
+                </p>
               </div>
             ) : (
               <div className="text-center py-12">

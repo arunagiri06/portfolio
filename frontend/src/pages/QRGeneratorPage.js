@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import { toast } from "sonner";
-import { QRCodeSVG } from "qrcode.react";
+import { QRCodeSVG, QRCodeCanvas } from "qrcode.react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,8 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { QrCode, Plus, Search, Pencil, Trash2, Download, Users } from "lucide-react";
+import { QrCode, Plus, Search, Pencil, Trash2, Download, Users, Image, FileText } from "lucide-react";
+import { downloadQRAsPNG, downloadQRAsPDF } from "../utils/qrDownload";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -76,6 +77,18 @@ export default function QRGeneratorPage() {
     } catch (err) { toast.error("Failed to delete"); }
   };
 
+  const handleDownloadPNG = (entry, containerId) => {
+    const ok = downloadQRAsPNG(containerId, entry.name, entry.qr_code);
+    if (ok) toast.success("QR image saved!");
+    else toast.error("Download failed");
+  };
+
+  const handleDownloadPDF = (entry, containerId) => {
+    const ok = downloadQRAsPDF(containerId, entry.name, entry.qr_code);
+    if (ok) toast.success("PDF document saved!");
+    else toast.error("PDF generation failed");
+  };
+
   const filtered = entries.filter(e => e.name.toLowerCase().includes(search.toLowerCase()));
   const memberCount = entries.filter(e => e.entry_type === "member").length;
   const trainerCount = entries.filter(e => e.entry_type === "trainer").length;
@@ -115,7 +128,6 @@ export default function QRGeneratorPage() {
 
       {/* Generator Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Single Generator */}
         <Card className="glass-dark rounded-xl">
           <CardHeader className="pb-3">
             <CardTitle className="font-heading text-xl font-bold tracking-wide uppercase flex items-center gap-2">
@@ -143,7 +155,6 @@ export default function QRGeneratorPage() {
           </CardContent>
         </Card>
 
-        {/* Bulk Generator */}
         <Card className="glass-dark rounded-xl">
           <CardHeader className="pb-3">
             <CardTitle className="font-heading text-xl font-bold tracking-wide uppercase flex items-center gap-2">
@@ -190,13 +201,35 @@ export default function QRGeneratorPage() {
         {filtered.map((entry, i) => (
           <Card key={entry.id} data-testid={`qr-entry-${i}`} className="glass-dark rounded-xl hover:border-primary/30 transition-all">
             <CardContent className="p-4 flex flex-col items-center">
-              <div className="bg-white p-3 rounded-xl mb-3 cursor-pointer" onClick={() => { setSelectedEntry(entry); setQrDialog(true); }}>
-                <QRCodeSVG value={entry.qr_code} size={120} />
+              <div
+                id={`qr-card-${entry.id}`}
+                className="bg-white p-3 rounded-xl mb-3 cursor-pointer"
+                onClick={() => { setSelectedEntry(entry); setQrDialog(true); }}
+              >
+                <QRCodeCanvas value={entry.qr_code} size={120} level="H" bgColor="#ffffff" fgColor="#0f172a" />
               </div>
               <p className="font-heading text-sm font-bold uppercase text-center">{entry.name}</p>
               <p className="text-[10px] font-mono text-primary mt-1">{entry.qr_code}</p>
               <Badge className={`mt-2 text-[10px] uppercase tracking-wider font-bold border-0 ${entry.entry_type === "trainer" ? "bg-warning/10 text-warning" : "bg-primary/10 text-primary"}`}>{entry.entry_type}</Badge>
               <div className="flex gap-1 mt-3">
+                <Button
+                  data-testid={`download-png-${i}`}
+                  variant="ghost" size="icon"
+                  className="h-7 w-7 text-muted-foreground hover:text-emerald-400"
+                  title="Save as Image"
+                  onClick={() => handleDownloadPNG(entry, `qr-card-${entry.id}`)}
+                >
+                  <Image className="w-3 h-3" />
+                </Button>
+                <Button
+                  data-testid={`download-pdf-${i}`}
+                  variant="ghost" size="icon"
+                  className="h-7 w-7 text-muted-foreground hover:text-blue-400"
+                  title="Save as PDF"
+                  onClick={() => handleDownloadPDF(entry, `qr-card-${entry.id}`)}
+                >
+                  <FileText className="w-3 h-3" />
+                </Button>
                 <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-primary" onClick={() => { setEditForm({ id: entry.id, name: entry.name, entry_type: entry.entry_type }); setEditDialog(true); }}>
                   <Pencil className="w-3 h-3" />
                 </Button>
@@ -240,18 +273,41 @@ export default function QRGeneratorPage() {
         </DialogContent>
       </Dialog>
 
-      {/* QR View Dialog */}
+      {/* QR View Dialog with Download */}
       <Dialog open={qrDialog} onOpenChange={setQrDialog}>
-        <DialogContent className="glass-dark border-primary/10 rounded-2xl max-w-sm">
+        <DialogContent data-testid="qr-view-dialog" className="glass-dark border-primary/10 rounded-2xl max-w-sm">
           <DialogHeader>
             <DialogTitle className="font-heading text-xl font-bold tracking-wide uppercase">QR Code</DialogTitle>
+            <DialogDescription>View and download QR code</DialogDescription>
           </DialogHeader>
           {selectedEntry && (
             <div className="flex flex-col items-center space-y-4 py-4">
-              <div className="bg-white p-6 rounded-xl"><QRCodeSVG value={selectedEntry.qr_code} size={250} /></div>
+              <div id="qr-dialog-canvas" className="bg-white p-6 rounded-xl">
+                <QRCodeCanvas value={selectedEntry.qr_code} size={250} level="H" bgColor="#ffffff" fgColor="#0f172a" />
+              </div>
               <p className="font-heading text-xl font-bold uppercase">{selectedEntry.name}</p>
               <p className="text-sm font-mono text-primary">{selectedEntry.qr_code}</p>
               <Badge className={`text-xs uppercase tracking-wider font-bold border-0 ${selectedEntry.entry_type === "trainer" ? "bg-warning/10 text-warning" : "bg-primary/10 text-primary"}`}>{selectedEntry.entry_type}</Badge>
+
+              <div className="flex gap-2 w-full pt-2">
+                <Button
+                  data-testid="dialog-download-png-btn"
+                  onClick={() => handleDownloadPNG(selectedEntry, "qr-dialog-canvas")}
+                  className="flex-1 bg-gradient-to-r from-primary to-cyan-400 text-white hover:opacity-90 font-bold uppercase tracking-wider rounded-xl text-xs"
+                >
+                  <Image className="w-4 h-4 mr-1.5" />
+                  Save Image
+                </Button>
+                <Button
+                  data-testid="dialog-download-pdf-btn"
+                  onClick={() => handleDownloadPDF(selectedEntry, "qr-dialog-canvas")}
+                  variant="outline"
+                  className="flex-1 font-bold uppercase tracking-wider rounded-xl border-primary/30 text-primary hover:bg-primary/10 text-xs"
+                >
+                  <FileText className="w-4 h-4 mr-1.5" />
+                  Save PDF
+                </Button>
+              </div>
             </div>
           )}
         </DialogContent>
