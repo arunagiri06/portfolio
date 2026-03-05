@@ -24,7 +24,7 @@ class TestStripeCheckout:
         # Create checkout session
         response = requests.post(f"{BASE_URL}/api/stripe/checkout", json={
             "plan_id": elite_plan["id"],
-            "origin_url": "https://gym-wellness.preview.emergentagent.com"
+            "origin_url": "https://attendance-qrcode.preview.emergentagent.com"
         })
         
         assert response.status_code == 200, f"Expected 200, got {response.status_code}: {response.text}"
@@ -49,7 +49,7 @@ class TestStripeCheckout:
         
         response = requests.post(f"{BASE_URL}/api/stripe/checkout", json={
             "plan_id": pro_plan["id"],
-            "origin_url": "https://gym-wellness.preview.emergentagent.com"
+            "origin_url": "https://attendance-qrcode.preview.emergentagent.com"
         })
         
         assert response.status_code == 200
@@ -68,7 +68,7 @@ class TestStripeCheckout:
         
         response = requests.post(f"{BASE_URL}/api/stripe/checkout", json={
             "plan_id": basic_plan["id"],
-            "origin_url": "https://gym-wellness.preview.emergentagent.com"
+            "origin_url": "https://attendance-qrcode.preview.emergentagent.com"
         })
         
         # This will fail due to Stripe minimum amount requirement
@@ -79,7 +79,7 @@ class TestStripeCheckout:
         """Test Stripe checkout with non-existent plan"""
         response = requests.post(f"{BASE_URL}/api/stripe/checkout", json={
             "plan_id": "non-existent-plan-id",
-            "origin_url": "https://gym-wellness.preview.emergentagent.com"
+            "origin_url": "https://attendance-qrcode.preview.emergentagent.com"
         })
         
         assert response.status_code == 404
@@ -100,7 +100,7 @@ class TestStripeStatus:
         
         checkout_res = requests.post(f"{BASE_URL}/api/stripe/checkout", json={
             "plan_id": elite_plan["id"],
-            "origin_url": "https://gym-wellness.preview.emergentagent.com"
+            "origin_url": "https://attendance-qrcode.preview.emergentagent.com"
         })
         
         if checkout_res.status_code != 200:

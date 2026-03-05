@@ -4,7 +4,7 @@ from datetime import datetime
 import json
 
 class GymAPITester:
-    def __init__(self, base_url="https://gym-wellness.preview.emergentagent.com/api"):
+    def __init__(self, base_url="https://attendance-qrcode.preview.emergentagent.com/api"):
         self.base_url = base_url
         self.token = None
         self.tests_run = 0

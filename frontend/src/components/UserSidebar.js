@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   User,
   QrCode,
+  UserCircle,
 } from "lucide-react";
 
 const navItems = [
@@ -16,6 +17,7 @@ const navItems = [
   { to: "/user/calories", icon: Flame, label: "Calories" },
   { to: "/user/feedback", icon: MessageSquare, label: "Feedback" },
   { to: "/user/qr-code", icon: QrCode, label: "My QR Code" },
+  { to: "/user/portal", icon: UserCircle, label: "My Portal" },
 ];
 
 export const UserSidebar = () => {

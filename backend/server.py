@@ -987,6 +987,154 @@ async def public_analyze_food(data: PhotoAnalyzeRequest):
 class PublicQRRequest(BaseModel):
     name: str
 
+# ── Member Self-Service Portal ──
+
+class MemberLoginRequest(BaseModel):
+    email: str
+
+class WorkoutLogCreate(BaseModel):
+    member_id: str
+    workout_id: str
+    workout_name: str
+    completed_exercises: str = ""
+    duration_min: int = 0
+    notes: str = ""
+
+class WorkoutLog(WorkoutLogCreate):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    completed_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+@api_router.post("/member/login")
+async def member_login(data: MemberLoginRequest):
+    """Member self-service login using email"""
+    member = await db.members.find_one({"email": data.email.lower().strip()}, {"_id": 0})
+    if not member:
+        raise HTTPException(status_code=404, detail="No member found with this email address")
+    token = jwt.encode(
+        {"member_id": member["id"], "email": member["email"], "role": "member", "exp": datetime.now(timezone.utc).timestamp() + 86400 * 7},
+        JWT_SECRET, algorithm="HS256"
+    )
+    return {"token": token, "member": member}
+
+async def get_current_member(authorization: str = Header(None)):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    token = authorization.split(" ")[1]
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+        if payload.get("role") != "member":
+            raise HTTPException(status_code=401, detail="Invalid member token")
+        return payload
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+
+@api_router.get("/member/profile")
+async def get_member_profile(authorization: str = Header(None)):
+    """Get logged-in member's profile"""
+    auth = await get_current_member(authorization)
+    member = await db.members.find_one({"id": auth["member_id"]}, {"_id": 0})
+    if not member:
+        raise HTTPException(status_code=404, detail="Member not found")
+    return member
+
+@api_router.get("/member/attendance")
+async def get_member_attendance_history(authorization: str = Header(None)):
+    """Get logged-in member's attendance history"""
+    auth = await get_current_member(authorization)
+    records = await db.attendance.find(
+        {"member_id": auth["member_id"]}, {"_id": 0}
+    ).sort("check_in", -1).to_list(100)
+    
+    # Calculate stats
+    total_visits = len(records)
+    current_month = datetime.now(timezone.utc).strftime("%Y-%m")
+    this_month_visits = len([r for r in records if r.get("date", "").startswith(current_month)])
+    
+    # Streak calculation
+    dates = sorted(set(r.get("date") for r in records if r.get("date")), reverse=True)
+    streak = 0
+    today = datetime.now(timezone.utc).date()
+    for i, date_str in enumerate(dates):
+        try:
+            d = datetime.strptime(date_str, "%Y-%m-%d").date()
+            expected = today - __import__('datetime').timedelta(days=i)
+            if d == expected:
+                streak += 1
+            else:
+                break
+        except:
+            break
+    
+    return {
+        "records": records,
+        "stats": {
+            "total_visits": total_visits,
+            "this_month_visits": this_month_visits,
+            "current_streak": streak
+        }
+    }
+
+@api_router.get("/member/workout-logs")
+async def get_member_workout_logs(authorization: str = Header(None)):
+    """Get logged-in member's workout logs"""
+    auth = await get_current_member(authorization)
+    logs = await db.workout_logs.find(
+        {"member_id": auth["member_id"]}, {"_id": 0}
+    ).sort("completed_at", -1).to_list(100)
+    return logs
+
+@api_router.post("/member/workout-logs")
+async def create_member_workout_log(data: WorkoutLogCreate, authorization: str = Header(None)):
+    """Log a completed workout for the member"""
+    auth = await get_current_member(authorization)
+    if data.member_id != auth["member_id"]:
+        raise HTTPException(status_code=403, detail="Cannot log workout for another member")
+    obj = WorkoutLog(**data.model_dump())
+    doc = obj.model_dump()
+    await db.workout_logs.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+@api_router.get("/member/stats")
+async def get_member_stats(authorization: str = Header(None)):
+    """Get comprehensive stats for the logged-in member"""
+    auth = await get_current_member(authorization)
+    member_id = auth["member_id"]
+    
+    # Attendance stats
+    attendance = await db.attendance.find({"member_id": member_id}, {"_id": 0}).to_list(1000)
+    total_visits = len(attendance)
+    
+    # Workout logs
+    workout_logs = await db.workout_logs.find({"member_id": member_id}, {"_id": 0}).to_list(1000)
+    total_workouts = len(workout_logs)
+    total_workout_minutes = sum(w.get("duration_min", 0) for w in workout_logs)
+    
+    # This month stats
+    current_month = datetime.now(timezone.utc).strftime("%Y-%m")
+    this_month_visits = len([r for r in attendance if r.get("date", "").startswith(current_month)])
+    this_month_workouts = len([w for w in workout_logs if w.get("completed_at", "").startswith(current_month)])
+    
+    # Weekly activity (last 7 days)
+    today = datetime.now(timezone.utc).date()
+    weekly_activity = []
+    for i in range(7):
+        d = today - __import__('datetime').timedelta(days=6-i)
+        date_str = d.strftime("%Y-%m-%d")
+        visits = len([r for r in attendance if r.get("date") == date_str])
+        workouts = len([w for w in workout_logs if w.get("completed_at", "").startswith(date_str)])
+        weekly_activity.append({"date": date_str, "day": d.strftime("%a"), "visits": visits, "workouts": workouts})
+    
+    return {
+        "total_visits": total_visits,
+        "total_workouts": total_workouts,
+        "total_workout_minutes": total_workout_minutes,
+        "this_month_visits": this_month_visits,
+        "this_month_workouts": this_month_workouts,
+        "weekly_activity": weekly_activity
+    }
+
 @api_router.post("/public/generate-qr")
 async def public_generate_qr(data: PublicQRRequest):
     qr_id = str(uuid.uuid4())[:8].upper()
