@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException, Header, UploadFile, File
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -9,6 +9,8 @@ from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
+from jose import jwt
+import base64
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -20,7 +22,26 @@ db = client[os.environ['DB_NAME']]
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
+# ── Auth Config ──
+JWT_SECRET = os.environ.get("JWT_SECRET", "ironforge-gym-secret-2026-xK9mP")
+ADMIN_USERNAME = "Arun"
+ADMIN_PASSWORD = "arun@1234"
+
+async def get_current_admin(authorization: str = Header(None)):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    token = authorization.split(" ")[1]
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+        return payload
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+
 # ── Pydantic Models ──
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
 
 class MemberCreate(BaseModel):
     name: str
@@ -149,6 +170,49 @@ class CalorieLog(CalorieLogCreate):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
+class FeedbackCreate(BaseModel):
+    member_name: str
+    email: str = ""
+    rating: int = 5
+    message: str
+    category: str = "general"
+
+class Feedback(FeedbackCreate):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    status: str = "new"
+    admin_reply: str = ""
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class Notification(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    message: str
+    type: str = "info"
+    read: bool = False
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class PhotoAnalyzeRequest(BaseModel):
+    image_base64: str
+
+# ── Auth ──
+
+@api_router.post("/auth/login")
+async def login(data: LoginRequest):
+    if data.username == ADMIN_USERNAME and data.password == ADMIN_PASSWORD:
+        token = jwt.encode(
+            {"username": ADMIN_USERNAME, "role": "admin", "exp": datetime.now(timezone.utc).timestamp() + 86400},
+            JWT_SECRET, algorithm="HS256"
+        )
+        return {"token": token, "username": ADMIN_USERNAME, "role": "admin"}
+    raise HTTPException(status_code=401, detail="Invalid username or password")
+
+@api_router.get("/auth/verify")
+async def verify_auth(admin=None):
+    admin = await get_current_admin(admin)
+    return {"valid": True, "username": admin.get("username")}
+
 # ── Members CRUD ──
 
 @api_router.get("/members", response_model=List[Member])
@@ -157,15 +221,18 @@ async def get_members():
     return items
 
 @api_router.post("/members", response_model=Member)
-async def create_member(data: MemberCreate):
+async def create_member(data: MemberCreate, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     obj = Member(**data.model_dump())
     doc = obj.model_dump()
     await db.members.insert_one(doc)
     doc.pop("_id", None)
+    await db.notifications.insert_one(Notification(title="New Member", message=f"{data.name} has been registered", type="member").model_dump())
     return doc
 
 @api_router.put("/members/{member_id}", response_model=Member)
-async def update_member(member_id: str, data: MemberCreate):
+async def update_member(member_id: str, data: MemberCreate, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     update_data = data.model_dump()
     result = await db.members.find_one_and_update(
         {"id": member_id}, {"$set": update_data}, return_document=True
@@ -176,7 +243,8 @@ async def update_member(member_id: str, data: MemberCreate):
     return result
 
 @api_router.delete("/members/{member_id}")
-async def delete_member(member_id: str):
+async def delete_member(member_id: str, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     result = await db.members.delete_one({"id": member_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Member not found")
@@ -190,7 +258,8 @@ async def get_trainers():
     return items
 
 @api_router.post("/trainers", response_model=Trainer)
-async def create_trainer(data: TrainerCreate):
+async def create_trainer(data: TrainerCreate, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     obj = Trainer(**data.model_dump())
     doc = obj.model_dump()
     await db.trainers.insert_one(doc)
@@ -198,7 +267,8 @@ async def create_trainer(data: TrainerCreate):
     return doc
 
 @api_router.put("/trainers/{trainer_id}", response_model=Trainer)
-async def update_trainer(trainer_id: str, data: TrainerCreate):
+async def update_trainer(trainer_id: str, data: TrainerCreate, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     update_data = data.model_dump()
     result = await db.trainers.find_one_and_update(
         {"id": trainer_id}, {"$set": update_data}, return_document=True
@@ -209,7 +279,8 @@ async def update_trainer(trainer_id: str, data: TrainerCreate):
     return result
 
 @api_router.delete("/trainers/{trainer_id}")
-async def delete_trainer(trainer_id: str):
+async def delete_trainer(trainer_id: str, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     result = await db.trainers.delete_one({"id": trainer_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Trainer not found")
@@ -223,7 +294,8 @@ async def get_classes():
     return items
 
 @api_router.post("/classes", response_model=GymClass)
-async def create_class(data: ClassCreate):
+async def create_class(data: ClassCreate, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     obj = GymClass(**data.model_dump())
     doc = obj.model_dump()
     await db.classes.insert_one(doc)
@@ -231,7 +303,8 @@ async def create_class(data: ClassCreate):
     return doc
 
 @api_router.put("/classes/{class_id}", response_model=GymClass)
-async def update_class(class_id: str, data: ClassCreate):
+async def update_class(class_id: str, data: ClassCreate, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     update_data = data.model_dump()
     result = await db.classes.find_one_and_update(
         {"id": class_id}, {"$set": update_data}, return_document=True
@@ -242,7 +315,8 @@ async def update_class(class_id: str, data: ClassCreate):
     return result
 
 @api_router.delete("/classes/{class_id}")
-async def delete_class(class_id: str):
+async def delete_class(class_id: str, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     result = await db.classes.delete_one({"id": class_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Class not found")
@@ -256,7 +330,8 @@ async def get_plans():
     return items
 
 @api_router.post("/plans", response_model=MembershipPlan)
-async def create_plan(data: PlanCreate):
+async def create_plan(data: PlanCreate, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     obj = MembershipPlan(**data.model_dump())
     doc = obj.model_dump()
     await db.plans.insert_one(doc)
@@ -264,7 +339,8 @@ async def create_plan(data: PlanCreate):
     return doc
 
 @api_router.put("/plans/{plan_id}", response_model=MembershipPlan)
-async def update_plan(plan_id: str, data: PlanCreate):
+async def update_plan(plan_id: str, data: PlanCreate, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     update_data = data.model_dump()
     result = await db.plans.find_one_and_update(
         {"id": plan_id}, {"$set": update_data}, return_document=True
@@ -275,7 +351,8 @@ async def update_plan(plan_id: str, data: PlanCreate):
     return result
 
 @api_router.delete("/plans/{plan_id}")
-async def delete_plan(plan_id: str):
+async def delete_plan(plan_id: str, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     result = await db.plans.delete_one({"id": plan_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Plan not found")
@@ -289,15 +366,18 @@ async def get_payments():
     return items
 
 @api_router.post("/payments", response_model=Payment)
-async def create_payment(data: PaymentCreate):
+async def create_payment(data: PaymentCreate, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     obj = Payment(**data.model_dump())
     doc = obj.model_dump()
     await db.payments.insert_one(doc)
     doc.pop("_id", None)
+    await db.notifications.insert_one(Notification(title="Payment Received", message=f"₹{data.amount} from {data.member_name}", type="payment").model_dump())
     return doc
 
 @api_router.delete("/payments/{payment_id}")
-async def delete_payment(payment_id: str):
+async def delete_payment(payment_id: str, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     result = await db.payments.delete_one({"id": payment_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Payment not found")
@@ -306,7 +386,8 @@ async def delete_payment(payment_id: str):
 # ── Attendance ──
 
 @api_router.post("/attendance/checkin")
-async def checkin_by_qr(data: AttendanceCreate):
+async def checkin_by_qr(data: AttendanceCreate, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     member = None
     if data.qr_code:
         member = await db.members.find_one({"qr_code": data.qr_code}, {"_id": 0})
@@ -325,7 +406,8 @@ async def checkin_by_qr(data: AttendanceCreate):
     return doc
 
 @api_router.post("/attendance/checkout/{attendance_id}")
-async def checkout(attendance_id: str):
+async def checkout(attendance_id: str, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     now = datetime.now(timezone.utc).isoformat()
     result = await db.attendance.find_one_and_update(
         {"id": attendance_id, "check_out": ""},
@@ -365,7 +447,8 @@ async def get_workouts():
     return items
 
 @api_router.post("/workouts")
-async def create_workout(data: WorkoutCreate):
+async def create_workout(data: WorkoutCreate, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     obj = Workout(**data.model_dump())
     doc = obj.model_dump()
     await db.workouts.insert_one(doc)
@@ -373,7 +456,8 @@ async def create_workout(data: WorkoutCreate):
     return doc
 
 @api_router.put("/workouts/{workout_id}")
-async def update_workout(workout_id: str, data: WorkoutCreate):
+async def update_workout(workout_id: str, data: WorkoutCreate, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     update_data = data.model_dump()
     result = await db.workouts.find_one_and_update(
         {"id": workout_id}, {"$set": update_data}, return_document=True
@@ -384,7 +468,8 @@ async def update_workout(workout_id: str, data: WorkoutCreate):
     return result
 
 @api_router.delete("/workouts/{workout_id}")
-async def delete_workout(workout_id: str):
+async def delete_workout(workout_id: str, authorization: str = Header(None)):
+    await get_current_admin(authorization)
     result = await db.workouts.delete_one({"id": workout_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Workout not found")
@@ -507,6 +592,110 @@ async def get_members_report():
         "by_gender": [{"name": k, "value": v} for k, v in by_gender.items()],
         "by_plan": [{"name": k, "value": v} for k, v in by_plan.items()],
     }
+
+# ── Feedback ──
+
+@api_router.post("/feedback")
+async def submit_feedback(data: FeedbackCreate):
+    obj = Feedback(**data.model_dump())
+    doc = obj.model_dump()
+    await db.feedback.insert_one(doc)
+    doc.pop("_id", None)
+    await db.notifications.insert_one(Notification(title="New Feedback", message=f"From {data.member_name}: {data.message[:50]}...", type="feedback").model_dump())
+    return doc
+
+@api_router.get("/feedback")
+async def get_all_feedback(authorization: str = Header(None)):
+    await get_current_admin(authorization)
+    items = await db.feedback.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return items
+
+@api_router.put("/feedback/{feedback_id}")
+async def update_feedback(feedback_id: str, status: str = "", admin_reply: str = "", authorization: str = Header(None)):
+    await get_current_admin(authorization)
+    update = {}
+    if status:
+        update["status"] = status
+    if admin_reply:
+        update["admin_reply"] = admin_reply
+    if not update:
+        raise HTTPException(status_code=400, detail="Nothing to update")
+    result = await db.feedback.find_one_and_update(
+        {"id": feedback_id}, {"$set": update}, return_document=True
+    )
+    if not result:
+        raise HTTPException(status_code=404, detail="Feedback not found")
+    result.pop("_id", None)
+    return result
+
+@api_router.delete("/feedback/{feedback_id}")
+async def delete_feedback(feedback_id: str, authorization: str = Header(None)):
+    await get_current_admin(authorization)
+    result = await db.feedback.delete_one({"id": feedback_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Feedback not found")
+    return {"message": "Feedback deleted"}
+
+# ── Notifications ──
+
+@api_router.get("/notifications")
+async def get_notifications(authorization: str = Header(None)):
+    await get_current_admin(authorization)
+    items = await db.notifications.find({}, {"_id": 0}).sort("created_at", -1).to_list(50)
+    return items
+
+@api_router.get("/notifications/unread-count")
+async def get_unread_count(authorization: str = Header(None)):
+    await get_current_admin(authorization)
+    count = await db.notifications.count_documents({"read": False})
+    return {"count": count}
+
+@api_router.post("/notifications/mark-read")
+async def mark_notifications_read(authorization: str = Header(None)):
+    await get_current_admin(authorization)
+    await db.notifications.update_many({"read": False}, {"$set": {"read": True}})
+    return {"message": "All marked as read"}
+
+@api_router.delete("/notifications/{notif_id}")
+async def delete_notification(notif_id: str, authorization: str = Header(None)):
+    await get_current_admin(authorization)
+    await db.notifications.delete_one({"id": notif_id})
+    return {"message": "Notification deleted"}
+
+# ── Photo Food Analysis ──
+
+@api_router.post("/calorie/analyze-photo")
+async def analyze_food_photo(data: PhotoAnalyzeRequest, authorization: str = Header(None)):
+    await get_current_admin(authorization)
+    try:
+        from emergentintegrations.llm.chat import LlmChat, UserMessage, ImageContent
+        llm_key = os.environ.get("EMERGENT_LLM_KEY")
+        if not llm_key:
+            raise HTTPException(status_code=500, detail="LLM key not configured")
+        chat = LlmChat(
+            api_key=llm_key,
+            session_id=str(uuid.uuid4()),
+            system_message="You are a nutrition expert. Analyze the food image and estimate calories. Always respond with valid JSON only, no markdown. Format: {\"items\": [{\"name\": \"food name\", \"calories\": number, \"protein\": number, \"carbs\": number, \"fat\": number, \"serving\": \"description\"}], \"total_calories\": number}"
+        ).with_model("openai", "gpt-4o")
+        image_content = ImageContent(image_base64=data.image_base64)
+        user_message = UserMessage(
+            text="Identify all food items in this image. For each item, estimate calories, protein(g), carbs(g), fat(g), serving size. Return valid JSON only.",
+            file_contents=[image_content]
+        )
+        response = await chat.send_message(user_message)
+        import json
+        try:
+            cleaned = response.strip()
+            if cleaned.startswith("```"):
+                cleaned = cleaned.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+            parsed = json.loads(cleaned)
+            return parsed
+        except json.JSONDecodeError:
+            return {"items": [], "total_calories": 0, "raw_response": response}
+    except ImportError:
+        raise HTTPException(status_code=500, detail="AI analysis library not available")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
 
 # ── Dashboard Stats ──
 

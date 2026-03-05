@@ -12,7 +12,7 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { Flame, Calculator, Search, Plus, Trash2, Activity } from "lucide-react";
+import { Flame, Calculator, Search, Plus, Trash2, Activity, Camera, Loader2 } from "lucide-react";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -105,6 +105,95 @@ const BMRCalculator = () => {
               <p className="text-[10px] text-muted-foreground">cal/day (+500)</p>
             </div>
           </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+
+const PhotoAnalyzer = () => {
+  const [analyzing, setAnalyzing] = useState(false);
+  const [results, setResults] = useState(null);
+  const [preview, setPreview] = useState(null);
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      const base64 = ev.target.result.split(",")[1];
+      setPreview(ev.target.result);
+      setAnalyzing(true);
+      setResults(null);
+      try {
+        const res = await axios.post(`${API}/calorie/analyze-photo`, { image_base64: base64 });
+        setResults(res.data);
+      } catch (err) {
+        toast.error(err.response?.data?.detail || "Analysis failed");
+      } finally {
+        setAnalyzing(false);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  return (
+    <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+      <CardHeader className="pb-3">
+        <CardTitle className="font-heading text-xl font-bold tracking-wide uppercase text-foreground flex items-center gap-2">
+          <Camera className="w-5 h-5 text-primary" strokeWidth={2} />
+          AI Food Scanner
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="border-2 border-dashed border-white/10 rounded-sm p-6 text-center hover:border-primary/30 transition-colors">
+          <input
+            data-testid="food-photo-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleFileChange}
+            className="hidden"
+            id="food-photo"
+          />
+          <label htmlFor="food-photo" className="cursor-pointer space-y-2 block">
+            {preview ? (
+              <img src={preview} alt="Food" className="w-full h-40 object-cover rounded-sm" />
+            ) : (
+              <>
+                <Camera className="w-10 h-10 text-muted-foreground mx-auto" strokeWidth={1.5} />
+                <p className="text-sm text-muted-foreground">Click to upload food photo</p>
+                <p className="text-[10px] text-muted-foreground">JPEG, PNG, WEBP supported</p>
+              </>
+            )}
+          </label>
+        </div>
+        {analyzing && (
+          <div className="flex items-center justify-center gap-2 py-4">
+            <Loader2 className="w-5 h-5 text-primary animate-spin" />
+            <span className="text-sm text-muted-foreground">Analyzing food...</span>
+          </div>
+        )}
+        {results && results.items && results.items.length > 0 && (
+          <div className="space-y-2">
+            <div className="flex justify-between items-center">
+              <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Detected Foods</p>
+              <span className="text-lg font-bold font-heading tracking-tighter text-warning">{results.total_calories} cal</span>
+            </div>
+            {results.items.map((item, i) => (
+              <div key={i} data-testid={`detected-food-${i}`} className="flex items-center justify-between py-2 px-3 bg-secondary/50 rounded-sm">
+                <div>
+                  <p className="text-sm font-medium text-foreground">{item.name}</p>
+                  <p className="text-[10px] text-muted-foreground">
+                    {item.serving} | P:{item.protein}g C:{item.carbs}g F:{item.fat}g
+                  </p>
+                </div>
+                <span className="text-sm font-bold text-warning">{item.calories} cal</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {results && results.raw_response && (
+          <p className="text-xs text-muted-foreground">{results.raw_response}</p>
         )}
       </CardContent>
     </Card>
@@ -275,7 +364,10 @@ export default function CaloriePage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <BMRCalculator />
+        <div className="space-y-6">
+          <BMRCalculator />
+          <PhotoAnalyzer />
+        </div>
         <FoodDatabase />
       </div>
 
