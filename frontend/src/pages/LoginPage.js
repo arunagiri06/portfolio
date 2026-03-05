@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { Zap, Lock, User, Eye, EyeOff } from "lucide-react";
+import { Zap, Lock, User, Eye, EyeOff, ArrowLeft } from "lucide-react";
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
@@ -120,10 +122,18 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <div className="mt-6 pt-4 border-t border-white/5 text-center">
+          <div className="mt-6 pt-4 border-t border-white/5 text-center space-y-3">
             <p className="text-[9px] text-muted-foreground/50 tracking-wider uppercase">
               Secured Admin Access Only
             </p>
+            <button
+              data-testid="login-back-home"
+              onClick={() => navigate("/")}
+              className="flex items-center gap-1.5 mx-auto text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back to Module Selection
+            </button>
           </div>
         </CardContent>
       </Card>

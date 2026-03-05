@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { Sidebar } from "@/components/Sidebar";
+import { UserSidebar } from "@/components/UserSidebar";
+import ModuleSelectPage from "@/pages/ModuleSelectPage";
 import LoginPage from "@/pages/LoginPage";
 import DashboardPage from "@/pages/DashboardPage";
 import MembersPage from "@/pages/MembersPage";
@@ -20,6 +22,10 @@ import QRGeneratorPage from "@/pages/QRGeneratorPage";
 import PublicPortalPage from "@/pages/PublicPortalPage";
 import PublicCaloriePage from "@/pages/PublicCaloriePage";
 import PaymentSuccessPage from "@/pages/PaymentSuccessPage";
+import UserWorkoutsPage from "@/pages/UserWorkoutsPage";
+import UserClassesPage from "@/pages/UserClassesPage";
+import UserCaloriePage from "@/pages/UserCaloriePage";
+import UserFeedbackPage from "@/pages/UserFeedbackPage";
 
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -34,19 +40,37 @@ const AdminLayout = () => {
       <Sidebar />
       <main className="main-content">
         <Routes>
-          <Route path="/" element={<DashboardPage />} />
-          <Route path="/members" element={<MembersPage />} />
-          <Route path="/trainers" element={<TrainersPage />} />
-          <Route path="/classes" element={<ClassesPage />} />
-          <Route path="/plans" element={<PlansPage />} />
-          <Route path="/payments" element={<PaymentsPage />} />
-          <Route path="/attendance" element={<AttendancePage />} />
-          <Route path="/workouts" element={<WorkoutPage />} />
-          <Route path="/calories" element={<CaloriePage />} />
-          <Route path="/reports" element={<ReportsPage />} />
-          <Route path="/feedback" element={<FeedbackPage />} />
-          <Route path="/qr-generator" element={<QRGeneratorPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route index element={<DashboardPage />} />
+          <Route path="members" element={<MembersPage />} />
+          <Route path="trainers" element={<TrainersPage />} />
+          <Route path="classes" element={<ClassesPage />} />
+          <Route path="plans" element={<PlansPage />} />
+          <Route path="payments" element={<PaymentsPage />} />
+          <Route path="attendance" element={<AttendancePage />} />
+          <Route path="workouts" element={<WorkoutPage />} />
+          <Route path="calories" element={<CaloriePage />} />
+          <Route path="reports" element={<ReportsPage />} />
+          <Route path="feedback" element={<FeedbackPage />} />
+          <Route path="qr-generator" element={<QRGeneratorPage />} />
+          <Route path="*" element={<Navigate to="/admin" replace />} />
+        </Routes>
+      </main>
+    </div>
+  );
+};
+
+const UserLayout = () => {
+  return (
+    <div className="app-layout">
+      <UserSidebar />
+      <main className="main-content">
+        <Routes>
+          <Route index element={<Navigate to="/user/workouts" replace />} />
+          <Route path="workouts" element={<UserWorkoutsPage />} />
+          <Route path="classes" element={<UserClassesPage />} />
+          <Route path="calories" element={<UserCaloriePage />} />
+          <Route path="feedback" element={<UserFeedbackPage />} />
+          <Route path="*" element={<Navigate to="/user/workouts" replace />} />
         </Routes>
       </main>
     </div>
@@ -57,12 +81,14 @@ function AppRoutes() {
   const { isAuthenticated } = useAuth();
   return (
     <Routes>
-      <Route path="/login" element={isAuthenticated ? <Navigate to="/" replace /> : <LoginPage />} />
+      <Route path="/" element={<ModuleSelectPage />} />
+      <Route path="/login" element={isAuthenticated ? <Navigate to="/admin" replace /> : <LoginPage />} />
+      <Route path="/admin/*" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>} />
+      <Route path="/user/*" element={<UserLayout />} />
       <Route path="/member-feedback" element={<MemberFeedbackPage />} />
       <Route path="/portal" element={<PublicPortalPage />} />
       <Route path="/public-calories" element={<PublicCaloriePage />} />
       <Route path="/payment-success" element={<PaymentSuccessPage />} />
-      <Route path="/*" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>} />
     </Routes>
   );
 }
