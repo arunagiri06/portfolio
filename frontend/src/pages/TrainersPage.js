@@ -98,7 +98,7 @@ export default function TrainersPage() {
   }
 
   return (
-    <div data-testid="trainers-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6">
+    <div data-testid="trainers-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 crystal-dark-bg min-h-screen">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">Trainers</h1>
@@ -114,7 +114,7 @@ export default function TrainersPage() {
         <Input data-testid="trainer-search-input" placeholder="Search trainers..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-card border-white/10 rounded-sm" />
       </div>
 
-      <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+      <Card className="glass-dark rounded-xl overflow-hidden">
         <CardContent className="p-0">
           <Table>
             <TableHeader>
@@ -165,7 +165,7 @@ export default function TrainersPage() {
       </Card>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent data-testid="trainer-dialog" className="bg-card border-white/10 rounded-sm max-w-lg">
+        <DialogContent data-testid="trainer-dialog" className="glass-dark border-primary/10 rounded-2xl max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-heading text-xl font-bold tracking-wide uppercase">{editing ? "Edit Trainer" : "Add Trainer"}</DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">{editing ? "Update trainer details" : "Add a new trainer"}</DialogDescription>

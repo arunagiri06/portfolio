@@ -1,7 +1,6 @@
 .app-layout {
   display: flex;
   min-height: 100vh;
-  background-color: hsl(0, 0%, 4%);
 }
 
 .main-content {
@@ -16,30 +15,14 @@
 .stagger-3 { animation-delay: 0.15s; }
 .stagger-4 { animation-delay: 0.2s; }
 .stagger-5 { animation-delay: 0.25s; }
-
-/* Glow effect for primary buttons */
-.glow-primary {
-  box-shadow: 0 0 12px rgba(0, 122, 255, 0.3);
-}
-.glow-primary:hover {
-  box-shadow: 0 0 20px rgba(0, 122, 255, 0.5);
-}
-
-/* Stat card hover */
-.stat-card {
-  transition: border-color 0.3s ease, transform 0.2s ease;
-}
-.stat-card:hover {
-  border-color: rgba(0, 122, 255, 0.5);
-  transform: translateY(-2px);
-}
+.stagger-6 { animation-delay: 0.3s; }
 
 /* Noise texture overlay */
 .noise-overlay::before {
   content: '';
   position: absolute;
   inset: 0;
-  opacity: 0.03;
+  opacity: 0.015;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   pointer-events: none;
   border-radius: inherit;

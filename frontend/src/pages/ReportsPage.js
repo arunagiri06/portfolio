@@ -59,7 +59,7 @@ export default function ReportsPage() {
   }
 
   return (
-    <div data-testid="reports-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6">
+    <div data-testid="reports-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 crystal-dark-bg min-h-screen">
       <div>
         <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">
           Reports
@@ -71,7 +71,7 @@ export default function ReportsPage() {
 
       {/* Financial Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm stat-card">
+        <Card className="glass-dark rounded-xl stat-glass">
           <CardContent className="p-5 flex items-center gap-4">
             <div className="w-10 h-10 rounded-sm bg-success/10 flex items-center justify-center">
               <DollarSign className="w-5 h-5 text-success" strokeWidth={2} />
@@ -84,7 +84,7 @@ export default function ReportsPage() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm stat-card">
+        <Card className="glass-dark rounded-xl stat-glass">
           <CardContent className="p-5 flex items-center gap-4">
             <div className="w-10 h-10 rounded-sm bg-primary/10 flex items-center justify-center">
               <Users className="w-5 h-5 text-primary" strokeWidth={2} />
@@ -95,7 +95,7 @@ export default function ReportsPage() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm stat-card">
+        <Card className="glass-dark rounded-xl stat-glass">
           <CardContent className="p-5 flex items-center gap-4">
             <div className="w-10 h-10 rounded-sm bg-warning/10 flex items-center justify-center">
               <CalendarDays className="w-5 h-5 text-warning" strokeWidth={2} />
@@ -111,7 +111,7 @@ export default function ReportsPage() {
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Revenue by Plan */}
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardHeader className="pb-2">
             <CardTitle className="font-heading text-xl font-bold tracking-wide uppercase text-foreground flex items-center gap-2">
               <TrendingUp className="w-5 h-5 text-primary" strokeWidth={2} />
@@ -139,7 +139,7 @@ export default function ReportsPage() {
         </Card>
 
         {/* Revenue by Method */}
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardHeader className="pb-2">
             <CardTitle className="font-heading text-xl font-bold tracking-wide uppercase text-foreground flex items-center gap-2">
               <DollarSign className="w-5 h-5 text-warning" strokeWidth={2} />
@@ -178,7 +178,7 @@ export default function ReportsPage() {
       {/* Member Analytics */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Gender Distribution */}
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardHeader className="pb-2">
             <CardTitle className="font-heading text-xl font-bold tracking-wide uppercase text-foreground flex items-center gap-2">
               <Users className="w-5 h-5 text-primary" strokeWidth={2} />
@@ -214,7 +214,7 @@ export default function ReportsPage() {
         </Card>
 
         {/* Membership Status */}
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardHeader className="pb-2">
             <CardTitle className="font-heading text-xl font-bold tracking-wide uppercase text-foreground flex items-center gap-2">
               <BarChart3 className="w-5 h-5 text-warning" strokeWidth={2} />
@@ -274,7 +274,7 @@ export default function ReportsPage() {
 
       {/* Daily Attendance Chart */}
       {attendance?.daily_attendance?.length > 0 && (
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardHeader className="pb-2">
             <CardTitle className="font-heading text-xl font-bold tracking-wide uppercase text-foreground flex items-center gap-2">
               <CalendarDays className="w-5 h-5 text-primary" strokeWidth={2} />

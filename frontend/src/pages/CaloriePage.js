@@ -34,7 +34,7 @@ const BMRCalculator = () => {
   };
 
   return (
-    <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+    <Card className="glass-dark rounded-xl">
       <CardHeader className="pb-3">
         <CardTitle className="font-heading text-xl font-bold tracking-wide uppercase text-foreground flex items-center gap-2">
           <Calculator className="w-5 h-5 text-primary" strokeWidth={2} />
@@ -138,7 +138,7 @@ const PhotoAnalyzer = () => {
   };
 
   return (
-    <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+    <Card className="glass-dark rounded-xl">
       <CardHeader className="pb-3">
         <CardTitle className="font-heading text-xl font-bold tracking-wide uppercase text-foreground flex items-center gap-2">
           <Camera className="w-5 h-5 text-primary" strokeWidth={2} />
@@ -247,7 +247,7 @@ const FoodDatabase = () => {
 
   return (
     <div className="space-y-4">
-      <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+      <Card className="glass-dark rounded-xl">
         <CardHeader className="pb-3">
           <CardTitle className="font-heading text-xl font-bold tracking-wide uppercase text-foreground flex items-center gap-2">
             <Flame className="w-5 h-5 text-warning" strokeWidth={2} />
@@ -281,7 +281,7 @@ const FoodDatabase = () => {
       </Card>
 
       {/* Daily Intake Cart */}
-      <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+      <Card className="glass-dark rounded-xl">
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CardTitle className="font-heading text-xl font-bold tracking-wide uppercase text-foreground flex items-center gap-2">
@@ -353,7 +353,7 @@ export default function CaloriePage() {
   };
 
   return (
-    <div data-testid="calorie-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6">
+    <div data-testid="calorie-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 crystal-dark-bg min-h-screen">
       <div>
         <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">
           Calorie Calculator
@@ -373,7 +373,7 @@ export default function CaloriePage() {
 
       {/* Calorie Logs */}
       {logs.length > 0 && (
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardHeader className="pb-3">
             <CardTitle className="font-heading text-xl font-bold tracking-wide uppercase text-foreground">
               Calorie Logs

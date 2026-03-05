@@ -105,7 +105,7 @@ export default function WorkoutPage() {
   }
 
   return (
-    <div data-testid="workouts-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6">
+    <div data-testid="workouts-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 crystal-dark-bg min-h-screen">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">Workouts</h1>
@@ -123,7 +123,7 @@ export default function WorkoutPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filtered.map((w, i) => (
-          <Card key={w.id} data-testid={`workout-card-${i}`} className="bg-card border border-white/10 shadow-none rounded-sm hover:border-primary/50 transition-colors duration-300">
+          <Card key={w.id} data-testid={`workout-card-${i}`} className="glass-dark rounded-xl hover:border-primary/30 transition-all duration-300">
             <CardContent className="p-5">
               <div className="flex items-start justify-between mb-3">
                 <div>
@@ -176,7 +176,7 @@ export default function WorkoutPage() {
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent data-testid="workout-dialog" className="bg-card border-white/10 rounded-sm max-w-lg">
+        <DialogContent data-testid="workout-dialog" className="glass-dark border-primary/10 rounded-2xl max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-heading text-xl font-bold tracking-wide uppercase">{editing ? "Edit Workout" : "Create Workout"}</DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">{editing ? "Update workout details" : "Create a new workout plan"}</DialogDescription>

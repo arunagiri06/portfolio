@@ -113,7 +113,7 @@ export default function AttendancePage() {
   }
 
   return (
-    <div data-testid="attendance-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6">
+    <div data-testid="attendance-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 crystal-dark-bg min-h-screen">
       <div>
         <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">Attendance</h1>
         <p className="text-sm font-medium text-muted-foreground mt-1">QR code check-in/out for members and trainers</p>
@@ -131,7 +131,7 @@ export default function AttendancePage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="w-9 h-9 rounded-sm bg-primary/10 flex items-center justify-center"><LogIn className="w-4 h-4 text-primary" /></div>
             <div>
@@ -140,7 +140,7 @@ export default function AttendancePage() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="w-9 h-9 rounded-sm bg-success/10 flex items-center justify-center"><UserCheck className="w-4 h-4 text-success" /></div>
             <div>
@@ -149,7 +149,7 @@ export default function AttendancePage() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="w-9 h-9 rounded-sm bg-warning/10 flex items-center justify-center"><Dumbbell className="w-4 h-4 text-warning" /></div>
             <div>
@@ -158,7 +158,7 @@ export default function AttendancePage() {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="w-9 h-9 rounded-sm bg-destructive/10 flex items-center justify-center"><Dumbbell className="w-4 h-4 text-destructive" /></div>
             <div>
@@ -171,7 +171,7 @@ export default function AttendancePage() {
 
       {/* Scanner & Quick Check-in */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardHeader className="pb-3">
             <CardTitle className="font-heading text-xl font-bold tracking-wide uppercase flex items-center gap-2">
               <ScanLine className="w-5 h-5 text-primary" />QR Scanner ({tab})
@@ -191,7 +191,7 @@ export default function AttendancePage() {
           </CardContent>
         </Card>
 
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardHeader className="pb-3">
             <CardTitle className="font-heading text-xl font-bold tracking-wide uppercase flex items-center gap-2">
               <UserCheck className="w-5 h-5 text-success" />Quick {tab === "trainer" ? "Trainer" : "Member"} Check-in
@@ -233,7 +233,7 @@ export default function AttendancePage() {
         </div>
       </div>
 
-      <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+      <Card className="glass-dark rounded-xl">
         <CardContent className="p-0">
           <Table>
             <TableHeader>
@@ -274,7 +274,7 @@ export default function AttendancePage() {
       </Card>
 
       <Dialog open={qrDialogOpen} onOpenChange={setQrDialogOpen}>
-        <DialogContent data-testid="qr-dialog" className="bg-card border-white/10 rounded-sm max-w-sm">
+        <DialogContent data-testid="qr-dialog" className="glass-dark border-primary/10 rounded-2xl max-w-sm">
           <DialogHeader>
             <DialogTitle className="font-heading text-xl font-bold tracking-wide uppercase">QR Code</DialogTitle>
             <DialogDescription>Scan this code for check-in</DialogDescription>

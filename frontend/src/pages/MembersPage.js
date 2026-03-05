@@ -80,11 +80,17 @@ export default function MembersPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      // Convert numeric fields from empty strings to 0
+      const submitData = {
+        ...form,
+        height_cm: form.height_cm === "" ? 0 : parseFloat(form.height_cm) || 0,
+        weight_kg: form.weight_kg === "" ? 0 : parseFloat(form.weight_kg) || 0,
+      };
       if (editing) {
-        await axios.put(`${API}/members/${editing}`, form);
+        await axios.put(`${API}/members/${editing}`, submitData);
         toast.success("Member updated");
       } else {
-        await axios.post(`${API}/members`, form);
+        await axios.post(`${API}/members`, submitData);
         toast.success("Member added");
       }
       setDialogOpen(false);
@@ -149,7 +155,7 @@ export default function MembersPage() {
   }
 
   return (
-    <div data-testid="members-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6">
+    <div data-testid="members-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 crystal-dark-bg min-h-screen">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">
@@ -166,7 +172,7 @@ export default function MembersPage() {
             setForm(emptyForm);
             setDialogOpen(true);
           }}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase tracking-wider rounded-sm glow-primary"
+          className="bg-gradient-to-r from-primary to-cyan-400 text-white hover:opacity-90 font-bold uppercase tracking-wider rounded-xl crystal-glow"
         >
           <Plus className="w-4 h-4 mr-2" strokeWidth={2} />
           Add Member
@@ -181,12 +187,12 @@ export default function MembersPage() {
           placeholder="Search members..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="pl-9 bg-card border-white/10 rounded-sm"
+          className="pl-9 bg-white/[0.03] border-white/10 rounded-xl focus:border-primary/40"
         />
       </div>
 
       {/* Table */}
-      <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+      <Card className="glass-dark rounded-xl overflow-hidden">
         <CardContent className="p-0">
           <Table>
             <TableHeader>
@@ -249,7 +255,7 @@ export default function MembersPage() {
 
       {/* Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent data-testid="member-dialog" className="bg-card border-white/10 rounded-sm max-w-lg">
+        <DialogContent data-testid="member-dialog" className="glass-dark border-primary/10 rounded-2xl max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-heading text-xl font-bold tracking-wide uppercase">
               {editing ? "Edit Member" : "Add Member"}

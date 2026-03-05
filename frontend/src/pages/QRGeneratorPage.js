@@ -85,7 +85,7 @@ export default function QRGeneratorPage() {
   }
 
   return (
-    <div data-testid="qr-generator-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6">
+    <div data-testid="qr-generator-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 crystal-dark-bg min-h-screen">
       <div>
         <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">QR Generator</h1>
         <p className="text-sm font-medium text-muted-foreground mt-1">Create and manage QR codes for members and trainers</p>
@@ -93,19 +93,19 @@ export default function QRGeneratorPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardContent className="p-4 text-center">
             <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Total QR Codes</p>
             <p className="text-2xl font-bold font-heading tracking-tighter">{entries.length}</p>
           </CardContent>
         </Card>
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardContent className="p-4 text-center">
             <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Members</p>
             <p className="text-2xl font-bold font-heading tracking-tighter text-primary">{memberCount}</p>
           </CardContent>
         </Card>
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardContent className="p-4 text-center">
             <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Trainers</p>
             <p className="text-2xl font-bold font-heading tracking-tighter text-warning">{trainerCount}</p>
@@ -116,7 +116,7 @@ export default function QRGeneratorPage() {
       {/* Generator Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Single Generator */}
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardHeader className="pb-3">
             <CardTitle className="font-heading text-xl font-bold tracking-wide uppercase flex items-center gap-2">
               <QrCode className="w-5 h-5 text-primary" />Single QR
@@ -144,7 +144,7 @@ export default function QRGeneratorPage() {
         </Card>
 
         {/* Bulk Generator */}
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardHeader className="pb-3">
             <CardTitle className="font-heading text-xl font-bold tracking-wide uppercase flex items-center gap-2">
               <Users className="w-5 h-5 text-success" />Bulk QR Generator
@@ -188,7 +188,7 @@ export default function QRGeneratorPage() {
       {/* QR Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {filtered.map((entry, i) => (
-          <Card key={entry.id} data-testid={`qr-entry-${i}`} className="bg-card border border-white/10 shadow-none rounded-sm hover:border-primary/50 transition-colors">
+          <Card key={entry.id} data-testid={`qr-entry-${i}`} className="glass-dark rounded-xl hover:border-primary/30 transition-all">
             <CardContent className="p-4 flex flex-col items-center">
               <div className="bg-white p-3 rounded-sm mb-3 cursor-pointer" onClick={() => { setSelectedEntry(entry); setQrDialog(true); }}>
                 <QRCodeSVG value={entry.qr_code} size={120} />
@@ -212,7 +212,7 @@ export default function QRGeneratorPage() {
 
       {/* Edit Dialog */}
       <Dialog open={editDialog} onOpenChange={setEditDialog}>
-        <DialogContent data-testid="edit-qr-dialog" className="bg-card border-white/10 rounded-sm max-w-sm">
+        <DialogContent data-testid="edit-qr-dialog" className="glass-dark border-primary/10 rounded-2xl max-w-sm">
           <DialogHeader>
             <DialogTitle className="font-heading text-xl font-bold tracking-wide uppercase">Edit QR Entry</DialogTitle>
             <DialogDescription>Update name or type</DialogDescription>
@@ -242,7 +242,7 @@ export default function QRGeneratorPage() {
 
       {/* QR View Dialog */}
       <Dialog open={qrDialog} onOpenChange={setQrDialog}>
-        <DialogContent className="bg-card border-white/10 rounded-sm max-w-sm">
+        <DialogContent className="glass-dark border-primary/10 rounded-2xl max-w-sm">
           <DialogHeader>
             <DialogTitle className="font-heading text-xl font-bold tracking-wide uppercase">QR Code</DialogTitle>
           </DialogHeader>

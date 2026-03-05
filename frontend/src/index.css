@@ -6,33 +6,40 @@
 
 @layer base {
   :root {
-    --background: 0 0% 4%;
-    --foreground: 0 0% 100%;
-    --card: 0 0% 7%;
-    --card-foreground: 0 0% 100%;
-    --popover: 0 0% 7%;
-    --popover-foreground: 0 0% 100%;
-    --primary: 211 100% 50%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 4% 16%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 240 4% 16%;
-    --muted-foreground: 240 4% 65%;
-    --accent: 211 100% 50%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 4 100% 60%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 240 4% 16%;
-    --input: 240 4% 16%;
-    --ring: 211 100% 50%;
-    --chart-1: 211 100% 50%;
-    --chart-2: 72 100% 50%;
-    --chart-3: 35 100% 50%;
-    --chart-4: 4 100% 60%;
-    --chart-5: 280 65% 60%;
-    --radius: 0.25rem;
-    --success: 72 100% 50%;
-    --warning: 35 100% 50%;
+    --background: 220 20% 4%;
+    --foreground: 0 0% 98%;
+    --card: 220 20% 7%;
+    --card-foreground: 0 0% 98%;
+    --popover: 220 20% 7%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 200 100% 55%;
+    --primary-foreground: 220 20% 4%;
+    --secondary: 220 15% 13%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 220 15% 13%;
+    --muted-foreground: 220 10% 55%;
+    --accent: 200 100% 55%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 85% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 15% 14%;
+    --input: 220 15% 14%;
+    --ring: 200 100% 55%;
+    --chart-1: 200 100% 55%;
+    --chart-2: 160 100% 45%;
+    --chart-3: 35 100% 55%;
+    --chart-4: 0 85% 60%;
+    --chart-5: 270 70% 60%;
+    --radius: 0.5rem;
+    --success: 160 100% 45%;
+    --warning: 35 100% 55%;
+
+    /* Crystal theme tokens */
+    --crystal-glow: 200 100% 55%;
+    --crystal-border: 200 80% 40%;
+    --glass-bg: rgba(15, 23, 42, 0.6);
+    --glass-border: rgba(56, 189, 248, 0.12);
+    --glass-shine: rgba(56, 189, 248, 0.06);
   }
 }
 
@@ -41,8 +48,8 @@ body {
   font-family: 'Manrope', 'DM Sans', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: hsl(0, 0%, 4%);
-  color: hsl(0, 0%, 100%);
+  background-color: hsl(220, 20%, 4%);
+  color: hsl(0, 0%, 98%);
 }
 
 code {
@@ -91,18 +98,18 @@ code {
 
 /* Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: hsl(0, 0%, 4%);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: hsl(240, 4%, 25%);
-  border-radius: 3px;
+  background: hsl(220, 15%, 20%);
+  border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(211, 100%, 50%);
+  background: hsl(200, 100%, 55%);
 }
 
 /* Fonts */
@@ -111,4 +118,166 @@ code {
 }
 .font-body {
   font-family: 'Manrope', 'DM Sans', sans-serif;
+}
+
+/* ========== GLASS MORPHISM ========== */
+
+/* Dark glass card - for admin */
+.glass-dark {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.7) 0%, rgba(15, 23, 42, 0.4) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(56, 189, 248, 0.1);
+  box-shadow: 
+    0 0 0 1px rgba(56, 189, 248, 0.05),
+    0 4px 24px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.glass-dark:hover {
+  border-color: rgba(56, 189, 248, 0.2);
+  box-shadow: 
+    0 0 0 1px rgba(56, 189, 248, 0.1),
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 0 20px rgba(56, 189, 248, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Light glass card - for public */
+.glass-light {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(248, 250, 252, 0.7) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: 
+    0 4px 24px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.glass-light:hover {
+  border-color: rgba(56, 189, 248, 0.3);
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.08),
+    0 0 20px rgba(56, 189, 248, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Sidebar glass */
+.glass-sidebar {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(8, 12, 24, 0.95) 100%);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-right: 1px solid rgba(56, 189, 248, 0.08);
+}
+
+/* ========== CRYSTAL BACKGROUNDS ========== */
+
+/* Dark crystal BG for admin */
+.crystal-dark-bg {
+  background: 
+    radial-gradient(ellipse at 20% 50%, rgba(56, 189, 248, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(99, 102, 241, 0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 60% 80%, rgba(20, 184, 166, 0.04) 0%, transparent 50%),
+    linear-gradient(180deg, hsl(220, 25%, 5%) 0%, hsl(220, 20%, 3%) 100%);
+}
+
+/* White crystal BG for public */
+.crystal-light-bg {
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(56, 189, 248, 0.1) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 60%, rgba(168, 85, 247, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 100%, rgba(20, 184, 166, 0.08) 0%, transparent 50%),
+    linear-gradient(180deg, #f0f9ff 0%, #f8fafc 40%, #ffffff 100%);
+}
+
+/* ========== CRYSTAL ACCENTS ========== */
+
+/* Glow border on focus/active */
+.crystal-glow {
+  box-shadow: 
+    0 0 12px rgba(56, 189, 248, 0.25),
+    0 0 4px rgba(56, 189, 248, 0.1);
+}
+.crystal-glow:hover {
+  box-shadow: 
+    0 0 24px rgba(56, 189, 248, 0.35),
+    0 0 8px rgba(56, 189, 248, 0.15);
+}
+
+/* Shimmer animation */
+@keyframes crystal-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.crystal-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.06) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: crystal-shimmer 8s ease-in-out infinite;
+}
+
+/* Floating orb animation */
+@keyframes float-orb {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(20px, -30px) scale(1.05); }
+  66% { transform: translate(-15px, 15px) scale(0.95); }
+}
+
+.crystal-orb {
+  animation: float-orb 15s ease-in-out infinite;
+}
+
+.crystal-orb-2 {
+  animation: float-orb 20s ease-in-out infinite reverse;
+}
+
+.crystal-orb-3 {
+  animation: float-orb 25s ease-in-out infinite;
+  animation-delay: -5s;
+}
+
+/* ========== UTILITY ========== */
+
+/* Active nav indicator */
+.nav-active {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.12) 0%, transparent 100%);
+  border-left: 2px solid hsl(200, 100%, 55%);
+}
+
+/* Stat card glow on hover */
+.stat-glass {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.stat-glass:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.25);
+  box-shadow: 
+    0 0 0 1px rgba(56, 189, 248, 0.1),
+    0 12px 40px rgba(0, 0, 0, 0.4),
+    0 0 30px rgba(56, 189, 248, 0.08);
+}
+
+/* Pulse dot for "live" indicators */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+/* Light card hover for public pages */
+.glass-light-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.glass-light-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 
+    0 12px 40px rgba(0, 0, 0, 0.1),
+    0 0 20px rgba(56, 189, 248, 0.1);
 }

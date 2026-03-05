@@ -108,7 +108,7 @@ export default function FeedbackPage() {
   }
 
   return (
-    <div data-testid="feedback-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6">
+    <div data-testid="feedback-page" className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 crystal-dark-bg min-h-screen">
       <div>
         <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tighter uppercase text-foreground">
           Feedback
@@ -120,25 +120,25 @@ export default function FeedbackPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardContent className="p-4 text-center">
             <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Total</p>
             <p className="text-2xl font-bold font-heading tracking-tighter text-foreground">{stats.total}</p>
           </CardContent>
         </Card>
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardContent className="p-4 text-center">
             <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">New</p>
             <p className="text-2xl font-bold font-heading tracking-tighter text-primary">{stats.new}</p>
           </CardContent>
         </Card>
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardContent className="p-4 text-center">
             <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Replied</p>
             <p className="text-2xl font-bold font-heading tracking-tighter text-success">{stats.replied}</p>
           </CardContent>
         </Card>
-        <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+        <Card className="glass-dark rounded-xl">
           <CardContent className="p-4 text-center">
             <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Avg Rating</p>
             <p className="text-2xl font-bold font-heading tracking-tighter text-warning">{stats.avgRating}</p>
@@ -151,7 +151,7 @@ export default function FeedbackPage() {
         <Input data-testid="feedback-search" placeholder="Search feedback..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 bg-card border-white/10 rounded-sm" />
       </div>
 
-      <Card className="bg-card border border-white/10 shadow-none rounded-sm">
+      <Card className="glass-dark rounded-xl">
         <CardContent className="p-0">
           <Table>
             <TableHeader>
@@ -208,7 +208,7 @@ export default function FeedbackPage() {
 
       {/* Reply Dialog */}
       <Dialog open={replyDialog} onOpenChange={setReplyDialog}>
-        <DialogContent data-testid="reply-dialog" className="bg-card border-white/10 rounded-sm max-w-lg">
+        <DialogContent data-testid="reply-dialog" className="glass-dark border-primary/10 rounded-2xl max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-heading text-xl font-bold tracking-wide uppercase">Reply to Feedback</DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
