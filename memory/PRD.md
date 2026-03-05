@@ -1,49 +1,44 @@
 # IronForge Gym Management - PRD
 
 ## Original Problem Statement
-Gym management app with admin auth (Arun/arun@1234), QR attendance, calorie calculator with AI food photo scanner, member feedback, notifications, reports, workout management. Two modules: Admin (protected) and User (open access). Gym-themed UI with animations and images.
+Gym management app with admin auth, QR-based attendance, calorie calculator with AI food scanner, member feedback, notifications, reports, workout management. Two modules: Admin (protected) and User (open access). Gym-themed UI with animations.
 
 ## Architecture
 - **Frontend**: React + Tailwind + Shadcn/UI + Recharts + html5-qrcode + qrcode.react
-- **Backend**: FastAPI + Motor + JWT auth (python-jose) + OpenAI vision (emergentintegrations) + Stripe (emergentintegrations)
+- **Backend**: FastAPI + Motor + JWT auth + OpenAI vision (emergentintegrations) + Stripe (emergentintegrations)
 - **Database**: MongoDB
-- **Auth**: JWT-based, admin: Arun/arun@1234 (from env vars)
-- **Payments**: Stripe via emergentintegrations
+- **Auth**: JWT-based, admin: Arun/arun@1234
 
 ## Module Structure
 
 ### Module Selection Page (/)
-- Gym background image, animated logo, two module cards
-- Admin Module → /login → /admin (protected)
-- User Module → /user/workouts (open access)
+- Gym background image, animated dumbbell logo, two module cards
 
-### Admin Module (/admin/*)
-- Dashboard, Members, Attendance, Trainers, Plans, Reports
-- Also accessible: Payments, Workouts, Classes, Calories, Feedback, QR Generator
+### Admin Module (/admin/*) — Requires Login
+- Dashboard, Members, Attendance (QR scanner), Trainers, Plans, Reports
+- Also: Payments, Workouts, Classes, Calories, Feedback, QR Generator
 
-### User Module (/user/*)
+### User Module (/user/*) — Open Access
 - Workouts (view-only with gym images)
 - Classes (view-only)
 - Calories (BMR calculator + AI food scanner + food database)
 - Feedback (submission form)
-- QR Code (generate & download member QR)
+- My QR Code (generate & download member QR for attendance)
 
-## Key Features
-- Crystal glass-morphism dark theme
-- Gym workout background images
-- Micro-animations (slide-up, fade-in, scale-in, glow-pulse)
-- QR Code generation for members (public, no auth)
-- AI food photo analysis (public, no auth)
-- Stripe checkout for membership plans
-- Dual QR attendance (member + trainer)
+## QR Attendance System
+- **Generate**: User enters name → system creates IRONFORGE-MEMBER-XXXXXXXX QR code → stored in qr_registry
+- **Scan**: Admin opens Attendance → scans QR → validates against database
+- **Valid QR**: "Attendance Marked Successfully! {name} checked in"
+- **Invalid QR**: "Invalid QR Code - not registered in the system"
+- **Security**: Only system-generated QR codes accepted, external QR rejected
 
-## Testing Results (Latest - Iteration 8)
-- Backend: 100% (12/12)
+## Testing Results (Latest - Iteration 9)
+- Backend: 100% (14/14)
 - Frontend: 100%
+- E2E QR flow: Verified
 
 ## Credentials
-- Admin Username: Arun
-- Admin Password: arun@1234
+- Admin: Arun / arun@1234
 
 ## Backlog
 ### P1
