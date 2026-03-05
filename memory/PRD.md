@@ -1,48 +1,42 @@
 # IronForge Gym Management - PRD
 
 ## Original Problem Statement
-Build a gym management web application with admin module, member details with health data, QR attendance scanner, workout/trainer management, membership & fee management in ₹, reports, calorie calculator, hero background image.
+Gym management app with admin auth (Arun/arun@1234), QR attendance, calorie calculator with AI food photo scanner, member feedback, notifications, reports, workout management. All amounts in ₹. Everything admin-controlled.
 
 ## Architecture
-- **Frontend**: React + Tailwind CSS + Shadcn/UI + Recharts + html5-qrcode + qrcode.react
-- **Backend**: FastAPI + Motor (async MongoDB driver)
+- **Frontend**: React + Tailwind + Shadcn/UI + Recharts + html5-qrcode + qrcode.react
+- **Backend**: FastAPI + Motor + JWT auth (python-jose) + OpenAI vision (emergentintegrations)
 - **Database**: MongoDB
-- **Design**: Dark "Performance Pro" theme (IronForge brand)
+- **Auth**: JWT-based, hardcoded admin: Arun/arun@1234
 
-## What's Been Implemented (Feb 2026)
-### Phase 1 (MVP)
-- Dashboard with hero image, stat cards, charts, ₹ currency
-- Members CRUD with health profiles (height, weight, blood group, fitness goal)
-- Trainers CRUD with salary in ₹
-- Classes scheduling CRUD with capacity tracking
-- Membership plans CRUD with pricing in ₹
-- Payments tracking with ₹ currency
+## Implemented Features
+### Phase 1: Core CRUD
+- Dashboard, Members, Trainers, Classes, Plans, Payments
 
-### Phase 2 (Enhancements)
-- QR code attendance scanner (webcam + manual entry)
-- Quick check-in/check-out for active members
-- Member QR code generation and display
-- Workout plans CRUD with exercise lists and member assignments
-- Calorie Calculator (BMR/TDEE with activity levels)
-- Food calorie database (20 Indian foods with macros)
-- Daily calorie tracking with localStorage cart
-- Reports page (financial, attendance, member analytics)
-- All amounts in Indian Rupees (₹)
-- Hero background image on dashboard
+### Phase 2: Enhanced Features
+- QR attendance scanner, Workouts, Calorie calculator, Reports, ₹ currency, hero image
+
+### Phase 3: Auth + Feedback + Security
+- Admin login (Arun/arun@1234) with JWT protection on all endpoints
+- Public member feedback form at /member-feedback
+- Admin feedback management (view, reply, delete, status tracking)
+- Notifications system (new member, payment, feedback alerts)
+- AI food photo scanner using OpenAI GPT-4o vision
+- Enhanced member profiles with health data
+- Full admin control over all CRUD operations
+- Logout functionality
 
 ## Testing Results
-- Backend: 100% (39 API tests passed)
-- Frontend: 100% (all pages, navigation, forms, charts working)
+- Backend: 98.2% (55/56 tests)
+- Frontend: 95% (all core flows working)
 
-## Prioritized Backlog
+## Backlog
 ### P1
-- Google Sheets auto-sync for attendance
-- Admin authentication
-- CSV/PDF report export
-- Auto membership expiry detection
+- Google Sheets attendance sync
+- CSV/PDF report exports
+- Auto membership expiry
 
 ### P2
+- Razorpay integration
 - Member self-service portal
 - Email/SMS notifications
-- Stripe/Razorpay payment integration
-- Workout progress tracking with photos

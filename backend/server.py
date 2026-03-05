@@ -209,8 +209,8 @@ async def login(data: LoginRequest):
     raise HTTPException(status_code=401, detail="Invalid username or password")
 
 @api_router.get("/auth/verify")
-async def verify_auth(admin=None):
-    admin = await get_current_admin(admin)
+async def verify_auth(authorization: str = Header(None)):
+    admin = await get_current_admin(authorization)
     return {"valid": True, "username": admin.get("username")}
 
 # ── Members CRUD ──
