@@ -19,27 +19,44 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const QRScannerComponent = ({ onScan, scanning, setScanning }) => {
   const scannerRef = useRef(null);
+  const isRunningRef = useRef(false);
   useEffect(() => {
     if (!scanning) return;
     let html5QrCode = null;
+    let mounted = true;
     const startScanner = async () => {
       try {
         const { Html5Qrcode } = await import("html5-qrcode");
+        if (!mounted) return;
         html5QrCode = new Html5Qrcode("qr-reader-att");
         scannerRef.current = html5QrCode;
         await html5QrCode.start(
           { facingMode: "environment" },
           { fps: 10, qrbox: { width: 250, height: 250 } },
-          (decodedText) => { onScan(decodedText); html5QrCode.stop().catch(() => {}); setScanning(false); },
+          (decodedText) => {
+            onScan(decodedText);
+            isRunningRef.current = false;
+            html5QrCode.stop().catch(() => {});
+            setScanning(false);
+          },
           () => {}
         );
+        isRunningRef.current = true;
       } catch (err) {
-        toast.error("Camera not available");
-        setScanning(false);
+        if (mounted) {
+          toast.error("Camera not available");
+          setScanning(false);
+        }
       }
     };
     startScanner();
-    return () => { if (scannerRef.current) scannerRef.current.stop().catch(() => {}); };
+    return () => {
+      mounted = false;
+      if (scannerRef.current && isRunningRef.current) {
+        isRunningRef.current = false;
+        scannerRef.current.stop().catch(() => {});
+      }
+    };
   }, [scanning, onScan, setScanning]);
   if (!scanning) return null;
   return (
