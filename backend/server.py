@@ -25,8 +25,8 @@ api_router = APIRouter(prefix="/api")
 
 # ── Auth Config ──
 JWT_SECRET = os.environ.get("JWT_SECRET", "ironforge-gym-secret-2026-xK9mP")
-ADMIN_USERNAME = "Arun"
-ADMIN_PASSWORD = "arun@1234"
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "Arun")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "arun@1234")
 
 async def get_current_admin(authorization: str = Header(None)):
     if not authorization or not authorization.startswith("Bearer "):
@@ -968,13 +968,15 @@ async def get_dashboard_stats():
     expired = await db.members.count_documents({"membership_status": "expired"})
     frozen = await db.members.count_documents({"membership_status": "frozen"})
 
-    # Plan distribution
+    # Plan distribution (aggregation to avoid N+1 queries)
     plans = await db.plans.find({}, {"_id": 0}).to_list(100)
     plan_names = [p["name"] for p in plans]
-    plan_counts = []
-    for pname in plan_names:
-        count = await db.members.count_documents({"membership_plan": pname})
-        plan_counts.append({"name": pname, "count": count})
+    agg_result = await db.members.aggregate([
+        {"$match": {"membership_plan": {"$in": plan_names}}},
+        {"$group": {"_id": "$membership_plan", "count": {"$sum": 1}}}
+    ]).to_list(100)
+    count_map = {r["_id"]: r["count"] for r in agg_result}
+    plan_counts = [{"name": pname, "count": count_map.get(pname, 0)} for pname in plan_names]
 
     return {
         "total_members": total_members,
