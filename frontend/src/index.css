@@ -282,20 +282,29 @@ code {
     0 0 20px rgba(56, 189, 248, 0.1);
 }
 
-/* Hide Emergent platform branding */
+/* Hide any external platform branding - comprehensive rules */
 #emergent-badge,
 [id*="emergent"],
+[id*="Emergent"],
 [class*="emergent"],
+[class*="Emergent"],
 [data-emergent],
+[data-testid*="emergent"],
 .emergent-badge,
 .emergent-watermark,
 .made-with-emergent,
-div[style*="Made with Emergent"],
-a[href*="emergentagent.com"]:not([href*="preview"]),
+div[style*="Made with"],
+a[href*="emergent"]:not([href*="preview"]),
+a[href*="Emergent"],
 footer a[href*="emergent"],
-[class*="watermark"]:not(.custom-watermark) {
+[class*="watermark"]:not(.custom-watermark),
+div[style*="position: fixed"][style*="bottom"][style*="right"][style*="z-index: 9999"],
+div[style*="position:fixed"][style*="bottom"][style*="right"][style*="z-index:9999"] {
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
 }
