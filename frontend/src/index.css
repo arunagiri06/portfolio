@@ -281,3 +281,21 @@ code {
     0 12px 40px rgba(0, 0, 0, 0.1),
     0 0 20px rgba(56, 189, 248, 0.1);
 }
+
+/* Hide Emergent platform branding */
+#emergent-badge,
+[id*="emergent"],
+[class*="emergent"],
+[data-emergent],
+.emergent-badge,
+.emergent-watermark,
+.made-with-emergent,
+div[style*="Made with Emergent"],
+a[href*="emergentagent.com"]:not([href*="preview"]),
+footer a[href*="emergent"],
+[class*="watermark"]:not(.custom-watermark) {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
